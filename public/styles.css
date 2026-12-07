@@ -1,0 +1,180 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f9f9f9;
+    color: #333;
+    line-height: 1.6;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    padding: 20px;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 1200px;
+    margin-bottom: 30px;
+}
+
+header img {
+    max-width: 120px;
+}
+
+.search-container {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+}
+
+.search-box {
+    padding: 12px 20px;
+    font-size: 16px;
+    border: 2px solid #bdc3c7;
+    border-radius: 25px;
+    outline: none;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    transition: border 0.3s;
+}
+
+.search-box:focus {
+    border-color: #1abc9c;
+}
+
+.content-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    width: 100%;
+    max-width: 1200px;
+    margin-top: 60px;
+    text-align: left;
+    flex-wrap: wrap;
+}
+
+.main-article {
+    width: 60%;
+    padding-right: 20px;
+}
+
+.infobox {
+    width: 35%;
+    padding: 20px;
+    border: 1px solid #bdc3c7;
+    border-radius: 8px;
+    background-color: #ffffff;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    position: sticky;
+    top: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.infobox img {
+    max-width: 80%;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.infobox h2 {
+    font-size: 24px;
+    margin-bottom: 10px;
+    color: #2c3e50;
+}
+
+.infobox p {
+    font-size: 16px;
+    margin-bottom: 12px;
+    color: #7f8c8d;
+}
+
+.infobox .label {
+    font-weight: bold;
+    color: #2c3e50;
+}
+
+.mini-infobox {
+    background: #fff;
+    border: 1px solid #bdc3c7;
+    border-radius: 8px;
+    padding: 15px;
+    margin: 0 0 20px 20px; /* margin-left pushes it away from main text */
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    display: block;
+    float: right; /* this makes it “stick” on the right side of text */
+    max-width: 160px; /* optional, to keep it a reasonable width */
+}
+.mini-infobox img {
+    max-width: 100%;
+    border-radius: 6px;
+    margin-bottom: 8px;
+}
+
+.content-wrapper h1, .content-wrapper h2, .content-wrapper h3 {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #2c3e50;
+}
+
+.content-wrapper h1 {
+    font-size: 36px;
+    border-bottom: 2px solid #bdc3c7;
+    padding-bottom: 5px;
+    margin-bottom: 20px;
+}
+
+.content-wrapper h2 {
+    font-size: 28px;
+    margin-top: 20px;
+    margin-bottom: 12px;
+}
+
+.content-wrapper h3 {
+    font-size: 22px;
+    margin-top: 15px;
+    margin-bottom: 8px;
+}
+
+footer {
+    background-color: #2c3e50;
+    color: #ecf0f1;
+    text-align: center;
+    padding: 20px;
+    width: 100%;
+    position: relative;
+    bottom: 0;
+    margin-top: 40px;
+}
+
+footer p {
+    font-size: 14px;
+}
+
+footer a {
+    color: #ecf0f1;
+    text-decoration: none;
+}
+
+footer a:hover {
+    text-decoration: underline;
+}
+
+ol {
+    margin-left: 20px;
+}
+
+ul {
+    margin-left: 20px;
+}

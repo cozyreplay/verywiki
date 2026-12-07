@@ -1,0 +1,136 @@
+/* The first-run setup window (setup.js): frosted glass over a blurred page.
+   Selectors start with #setup so that they win over the pages' own styles. */
+
+#setup {
+    margin: auto;
+    padding: 32px;
+    width: min(560px, calc(100% - 24px));
+    max-height: calc(100vh - 24px);
+    overflow: auto;
+    text-align: left;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.5;
+    color: #1f2d3a;
+    background: linear-gradient(145deg, rgba(255,255,255,0.78), rgba(255,255,255,0.52));
+    border: 1px solid rgba(255,255,255,0.75);
+    border-radius: 24px;
+    box-shadow: 0 24px 70px rgba(15, 35, 50, 0.3), inset 0 1px 0 rgba(255,255,255,0.8);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    backdrop-filter: blur(24px) saturate(160%);
+}
+/* Soft colours from the logo give the glass something to blur */
+#setup::backdrop {
+    background:
+        radial-gradient(circle at 18% 22%, rgba(26, 188, 156, 0.55), transparent 42%),
+        radial-gradient(circle at 82% 78%, rgba(230, 126, 34, 0.45), transparent 42%),
+        radial-gradient(circle at 80% 12%, rgba(52, 152, 219, 0.4), transparent 38%),
+        rgba(30, 45, 60, 0.35);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+#setup * { margin: 0; padding: 0; box-sizing: border-box; }
+#setup [hidden] { display: none; }
+#setup h2 { font-size: 26px; line-height: 1.25; color: #17242f; margin-bottom: 8px; outline: none; }
+#setup .setup-progress { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #0f7a64; margin-bottom: 6px; }
+#setup .setup-intro { font-size: 15px; color: #45545f; margin-bottom: 18px; }
+
+#setup .setup-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+#setup .setup-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 18px;
+    cursor: pointer;
+    background: rgba(255,255,255,0.5);
+    border: 2px solid rgba(255,255,255,0.8);
+    border-radius: 16px;
+    transition: transform 0.15s, border-color 0.15s, background 0.15s;
+}
+#setup .setup-card:hover { transform: translateY(-2px); background: rgba(255,255,255,0.75); }
+#setup .setup-card:has(input:checked) { border-color: #16a085; background: rgba(26, 188, 156, 0.18); }
+#setup .setup-card:has(input:focus-visible) { outline: 3px solid #1abc9c; outline-offset: 2px; }
+#setup .setup-card input { position: absolute; opacity: 0; pointer-events: none; }
+#setup .setup-card strong { font-size: 18px; }
+#setup .setup-card span { font-size: 14px; color: #45545f; }
+
+#setup .setup-field { display: block; font-weight: 600; font-size: 15px; margin-top: 14px; }
+#setup .setup-field small { font-weight: normal; color: #55646f; margin-left: 4px; }
+#setup .setup-field input {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    padding: 10px 14px;
+    font: inherit;
+    font-weight: normal;
+    color: inherit;
+    background: rgba(255,255,255,0.65);
+    border: 1px solid rgba(80, 105, 120, 0.3);
+    border-radius: 12px;
+    outline: none;
+}
+#setup .setup-field input:focus { border-color: #16a085; box-shadow: 0 0 0 3px rgba(26,188,156,0.25); }
+#setup .setup-field input[type="file"] { font-size: 14px; cursor: pointer; }
+
+#setup .setup-logo { display: flex; align-items: flex-end; gap: 14px; }
+#setup .setup-logo img {
+    width: 76px;
+    height: 76px;
+    margin-top: 14px;
+    flex: none;
+    object-fit: contain;
+    padding: 8px;
+    background: rgba(255,255,255,0.65);
+    border: 1px solid rgba(80, 105, 120, 0.3);
+    border-radius: 14px;
+}
+#setup .setup-logo label { flex: 1; min-width: 0; }
+/* The light logo is previewed on the kind of background it is meant for */
+#setup .setup-logo img.setup-on-dark { background: #14181c; }
+
+#setup .setup-check { display: flex; align-items: flex-start; gap: 10px; margin-top: 16px; font-weight: 600; font-size: 15px; cursor: pointer; }
+#setup .setup-check input { width: 18px; height: 18px; margin-top: 3px; flex: none; accent-color: #16a085; }
+#setup .setup-check small { display: block; font-weight: normal; color: #55646f; }
+
+#setup .setup-error { min-height: 1.5em; margin: 12px 0 6px; font-size: 15px; color: #b03022; }
+#setup .setup-actions { display: flex; justify-content: flex-end; gap: 10px; }
+#setup button {
+    font: inherit;
+    cursor: pointer;
+    padding: 10px 22px;
+    border-radius: 12px;
+    border: 1px solid rgba(80, 105, 120, 0.3);
+    background: rgba(255,255,255,0.6);
+    color: #1f2d3a;
+}
+#setup .setup-back { margin-right: auto; }
+#setup button.setup-next { font-weight: 600; color: #fff; border-color: transparent; background: linear-gradient(135deg, #1abc9c, #128f76); box-shadow: 0 6px 18px rgba(18, 143, 118, 0.35); }
+#setup button:hover { filter: brightness(1.06); }
+#setup button:focus-visible { outline: 3px solid #1abc9c; outline-offset: 2px; }
+#setup button:disabled { cursor: default; opacity: 0.6; }
+
+@media (max-width: 520px) {
+    #setup { padding: 22px; }
+    #setup .setup-cards { grid-template-columns: 1fr; }
+}
+
+/* ---------- Dark mode ---------- */
+
+html[data-theme="dark"] #setup {
+    color: #e6edf2;
+    background: linear-gradient(145deg, rgba(40, 52, 63, 0.78), rgba(20, 28, 36, 0.62));
+    border-color: rgba(255,255,255,0.14);
+    box-shadow: 0 24px 70px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.1);
+}
+html[data-theme="dark"] #setup h2 { color: #fff; }
+html[data-theme="dark"] #setup .setup-progress { color: #4fd1b5; }
+html[data-theme="dark"] #setup :is(.setup-intro, .setup-card span, .setup-field small, .setup-check small) { color: #aebbc6; }
+html[data-theme="dark"] #setup :is(.setup-card, .setup-field input, .setup-logo img, .setup-back) {
+    color: #e6edf2;
+    background-color: rgba(255,255,255,0.07);
+    border-color: rgba(255,255,255,0.16);
+}
+html[data-theme="dark"] #setup .setup-card:has(input:checked) { border-color: #1abc9c; background-color: rgba(26, 188, 156, 0.2); }
+html[data-theme="dark"] #setup button.setup-next { background: linear-gradient(135deg, #1abc9c, #128f76); color: #fff; border-color: transparent; }
+html[data-theme="dark"] #setup .setup-logo img.setup-on-dark { background: #14181c; }
+html[data-theme="dark"] #setup .setup-error { color: #ff8a7a; }

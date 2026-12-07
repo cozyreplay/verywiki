@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>History - VeryWiki</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f9f9f9;
+      color: #333;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    a { color: #128f76; }
+
+    .topbar, main { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 20px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding-top: 16px; padding-bottom: 16px; }
+    .topbar img { display: block; max-width: 56px; max-height: 56px; }
+    .topbar h1 { font-size: 28px; color: #2c3e50; flex: 1; }
+
+    main { flex: 1; }
+    .panel { background: #fff; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); padding: 20px; margin-bottom: 20px; overflow-wrap: anywhere; }
+    .panel h2 { font-size: 20px; color: #2c3e50; margin-bottom: 8px; }
+    .panel p { margin-bottom: 8px; }
+    .hint { font-size: 13px; color: #6b7778; }
+
+    .history-list { list-style: none; margin-bottom: 12px; }
+    .history-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 10px 0; border-bottom: 1px solid #ecf0f1; }
+
+    footer { background: #2c3e50; color: #ecf0f1; text-align: center; padding: 20px; margin-top: 10px; font-size: 14px; }
+    footer a { color: #ecf0f1; }
+  </style>
+  <link rel="stylesheet" href="/settings.css">
+  <script src="/site.js"></script>
+  <script src="/settings.js"></script>
+  <script src="/dialog.js"></script>
+  <script src="/account.js"></script>
+  <script src="/aww.js"></script>
+</head>
+<body>
+
+  <header class="topbar">
+    <a href="/"><img class="logo" src="/assets/branding/VeryWikiLogo.png" alt="VeryWiki home"></a>
+    <h1>Revision history</h1>
+    <span class="account-links"></span>
+    <a href="/settings.html" class="settings-link" aria-label="Settings" title="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+    </a>
+  </header>
+
+  <main>
+    <section class="panel" aria-labelledby="articleName">
+      <h2 id="articleName">Loading…</h2>
+      <p><a id="back" hidden>Back to the article</a></p>
+      <p class="hint" id="lockNote" hidden>This article is locked. Only the admin can edit it.</p>
+      <p id="contributors" hidden></p>
+      <ul class="history-list" id="list"></ul>
+      <p id="message" role="status" hidden></p>
+      <p class="hint">Only the dates and editors are shown. Earlier versions cannot be viewed.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Powered by VeryWiki 3.5</p>
+    <p data-wiki="contactLine" hidden>Contact us: <a data-wiki="contact"></a></p>
+  </footer>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const file = new URLSearchParams(window.location.search).get('aww');
+
+    function show(id, text) {
+      $(id).textContent = text;
+      $(id).hidden = false;
+    }
+
+    // A Simple wiki has no accounts, so its entries are under the wiki's name
+    const editorName = by => by || VeryWikiSite.name;
+
+    function addEntry(revision) {
+      const item = document.createElement('li');
+      const what = document.createElement('span');
+      const name = document.createElement('strong');
+      name.textContent = editorName(revision.by);
+      what.append(revision.action === 'created' ? 'Created by ' : 'Edited by ', name);
+      const time = document.createElement('time');
+      time.dateTime = revision.date;
+      time.textContent = new Date(revision.date).toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' });
+      item.append(what, time);
+      $('list').append(item);
+    }
+
+    (async function load() {
+      if (!file) return show('articleName', 'No article specified.');
+      let info;
+      try {
+        const res = await fetch(`/api/article-info/${encodeURIComponent(file)}`);
+        if (res.status === 404) return show('articleName', 'Article not found.');
+        if (!res.ok) throw new Error(`The server answered with status ${res.status}`);
+        info = await res.json();
+      } catch (err) {
+        console.error(err);
+        return show('articleName', 'Failed to load the history.');
+      }
+
+      const sections = parseAwwSections(info.content);
+      const title = (sections.title || '').split('\n')[0].trim() || file.replace(/\.aww$/, '');
+      $('articleName').textContent = title;
+      document.title = `${VeryWikiSite.name} - History of ${title}`;
+      $('back').href = `/article.html?aww=${encodeURIComponent(file)}`;
+      $('back').hidden = false;
+      $('lockNote').hidden = !info.locked;
+
+      const advanced = VeryWikiAccount.enabled();
+      // Articles from before histories were kept may still name who published them
+      const created = info.revisions.some(r => r.action === 'created');
+      const author = advanced && !created ? (sections.author || '').split('\n')[0].trim() : '';
+
+      if (advanced) {
+        const names = [author, ...info.revisions.map(r => r.by)].filter(Boolean);
+        if (names.length) show('contributors', `Contributors: ${[...new Set(names)].join(', ')}`);
+      }
+
+      // Newest first
+      [...info.revisions].reverse().forEach(addEntry);
+
+      if (author) show('message', `Originally published by ${author}. The date was not recorded.`);
+      else if (!info.revisions.length) show('message', 'No edits have been recorded for this article yet.');
+    })();
+  </script>
+
+</body>
+</html>

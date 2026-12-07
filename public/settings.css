@@ -1,0 +1,164 @@
+/* Styles driven by the settings page. Link after a page's own styles.
+   The "html" prefixes let these rules win over those styles. */
+
+/* ---------- Settings button ---------- */
+
+.settings-link { display: inline-flex; padding: 6px; border-radius: 8px; color: #128f76; }
+.settings-link:hover { background: rgba(26, 188, 156, 0.15); }
+.settings-link svg { width: 28px; height: 28px; }
+/* Pinned to the top left corner of the page */
+.settings-link.corner { position: absolute; top: 20px; left: 20px; }
+
+/* ---------- Account links (filled in by account.js) ---------- */
+
+.account-links { display: inline-flex; align-items: center; gap: 12px; font-size: 15px; }
+.account-links a { color: #128f76; }
+.account-links button { font: inherit; font-size: 14px; cursor: pointer; padding: 3px 10px; border-radius: 6px; border: 1px solid #bdc3c7; background: #fff; color: #2c3e50; }
+/* Pinned to the top right corner of the page */
+.account-links.corner { position: absolute; top: 24px; right: 20px; }
+
+/* ---------- Article images (made by aww.js) ---------- */
+
+img.image-link { cursor: pointer; }
+html .mini-infobox p.mini-caption { font-size: 0.9em; text-align: center; }
+
+/* ---------- Uploaded logos ---------- */
+
+/* Keeps a tall logo from filling the page */
+header:not(.topbar) img.logo { max-height: 200px; object-fit: contain; }
+
+/* ---------- Text size ---------- */
+
+html .main-article, html .toc, html .infobox, html .preview-panel, html #searchResults, html .sample {
+    font-size: calc(16px * var(--text-scale, 1));
+}
+html .content-wrapper h1, html #searchResults + h1, html .results-title { font-size: calc(36px * var(--text-scale, 1)); }
+html .content-wrapper h2 { font-size: calc(28px * var(--text-scale, 1)); }
+html .content-wrapper h3 { font-size: calc(22px * var(--text-scale, 1)); }
+html .infobox p { font-size: 1em; }
+html .result-item { font-size: calc(18px * var(--text-scale, 1)); }
+html #previewTitle { font-size: calc(32px * var(--text-scale, 1)); }
+
+/* ---------- Infobox size ---------- */
+
+html[data-infobox-sized] .content-wrapper > .infobox {
+    flex: 0 0 var(--infobox-width);
+    width: var(--infobox-width);
+    max-width: 100%; /* stays on screen on phones */
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Mini infobox size ---------- */
+
+html .mini-infobox {
+    width: var(--mini-infobox-width, 160px);
+    max-width: 100%;
+}
+html .mini-infobox img { width: 100%; }
+
+/* ---------- Home page logo size ---------- */
+
+html[data-home-logo-sized] img.home-logo {
+    width: var(--home-logo-width);
+    max-width: 100%;
+}
+/* Lets the page scroll on short screens, so a bigger logo stays clear of the
+   corner buttons and the footer */
+html[data-home-logo-sized] body:has(img.home-logo) {
+    height: auto;
+    min-height: 100vh;
+    padding: 80px 0 120px;
+}
+
+/* ---------- Table of contents ---------- */
+
+html[data-toc-hidden] .content-wrapper > .toc { display: none; }
+/* Closed, the panel shrinks to its button and the article gets the room */
+html[data-toc-closed] .content-wrapper > .toc {
+    flex: 0 0 auto;
+    align-self: flex-start;
+    padding: 10px;
+}
+html[data-toc-closed] .toc :is(h2, #toc-list) { display: none; }
+
+/* ---------- Dark mode ---------- */
+
+html[data-theme="dark"] { color-scheme: dark; }
+html[data-theme="dark"] body { background: #14181c; color: #d8dee4; }
+html[data-theme="dark"] a:not(.create-button) { color: #4fd1b5; }
+html[data-theme="dark"] footer { background: #0d1013; color: #aab4bd; }
+
+html[data-theme="dark"] :is(h1, h2, h3),
+html[data-theme="dark"] .field-label { color: #ecf0f1; }
+
+html[data-theme="dark"] :is(.subheading, .hint, .optional, .preview-heading, .infobox p, .rendered blockquote) { color: #9aa7b2; }
+html[data-theme="dark"] .infobox :is(.label, strong) { color: #ecf0f1; }
+html[data-theme="dark"] :is(.error, .danger) { color: #ff8a7a; }
+
+html[data-theme="dark"] :is(.main-article, .toc, .infobox, .mini-infobox, .panel) {
+    background: #1f262d;
+    border-color: #3d4852;
+}
+
+html[data-theme="dark"] :is(input, textarea, select) {
+    background-color: #161b20;
+    color: #d8dee4;
+    border-color: #4a5662;
+}
+html[data-theme="dark"] :is(input, textarea, select):focus { border-color: #1abc9c; }
+html[data-theme="dark"] [aria-invalid="true"] { border-color: #ff8a7a; }
+
+html[data-theme="dark"] button:not(.primary, .close-button) { background: #2a333c; color: #ecf0f1; border-color: #4a5662; }
+html[data-theme="dark"] button.danger:not(.primary) { color: #ff8a7a; }
+html[data-theme="dark"] button:not(.primary, .close-button):hover { background: #36414c; }
+html[data-theme="dark"] .toc button.toc-branch { background: transparent; color: #d8dee4; }
+html[data-theme="dark"] .view-tabs button[aria-pressed="true"] { background: #16a085; border-color: #16a085; }
+html[data-theme="dark"] .view-tabs { background: #14181c; }
+
+html[data-theme="dark"] :is(.toolbar, .rendered pre, #previewInfobox) { background: #161b20; border-color: #4a5662; }
+html[data-theme="dark"] .notice { background: #12332d; border-color: #1f6f60; }
+html[data-theme="dark"] :is(.actions, .setting, .account-form, #previewTitle, .content-wrapper h1, .rendered th, .rendered td) { border-color: #3d4852; }
+
+/* ---------- Article actions and history ---------- */
+
+html[data-theme="dark"] .page-actions :is(a, button) { background: #2a333c; border-color: #4a5662; }
+html[data-theme="dark"] .page-actions a { color: #4fd1b5; }
+html[data-theme="dark"] .page-actions :is(a, button):hover { background: #36414c; }
+html[data-theme="dark"] .page-actions .locked-label { color: #9aa7b2; }
+html[data-theme="dark"] .history-list li { border-color: #3d4852; }
+
+/* ---------- Popups (made by dialog.js) ---------- */
+
+/* The margin undoes the pages' own reset, which would pin the popup to a corner */
+html .dialog {
+    margin: auto;
+    padding: 24px;
+    width: min(400px, calc(100% - 32px));
+    border: 1px solid #bdc3c7;
+    border-radius: 12px;
+    background: #fff;
+    color: #333;
+    text-align: left;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+}
+.dialog::backdrop { background: rgba(0,0,0,0.5); }
+html .dialog h2 { font-size: 20px; color: #2c3e50; margin: 0 0 8px; }
+html .dialog p { font-size: 15px; margin: 0 0 20px; }
+.dialog form { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+html .dialog button { font: inherit; font-size: 15px; cursor: pointer; padding: 8px 16px; border-radius: 6px; border: 1px solid #bdc3c7; background: #fff; color: #2c3e50; }
+html .dialog button:hover { background: #ecf0f1; }
+html .dialog button:focus-visible { outline: 2px solid #1abc9c; outline-offset: 2px; }
+html .dialog button.dialog-confirm { background: #16a085; border-color: #16a085; color: #fff; font-weight: 600; }
+html .dialog button.dialog-confirm:hover { background: #128f76; }
+html .dialog button.dialog-danger { background: #c0392b; border-color: #c0392b; }
+html .dialog button.dialog-danger:hover { background: #a93226; }
+
+html[data-theme="dark"] .dialog { background: #1f262d; color: #d8dee4; border-color: #3d4852; }
+html[data-theme="dark"] .dialog h2 { color: #ecf0f1; }
+html[data-theme="dark"] .dialog button.dialog-cancel { background: #2a333c; color: #ecf0f1; border-color: #4a5662; }
+html[data-theme="dark"] .dialog button.dialog-cancel:hover { background: #36414c; }
+html[data-theme="dark"] .dialog button.dialog-confirm { background: #16a085; color: #fff; border-color: #16a085; }
+html[data-theme="dark"] .dialog button.dialog-confirm:hover { background: #128f76; }
+html[data-theme="dark"] .dialog button.dialog-danger { background: #c0392b; border-color: #c0392b; }
+html[data-theme="dark"] .dialog button.dialog-danger:hover { background: #a93226; }

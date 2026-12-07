@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VeryWiki - Image Viewer</title>
+  <script src="/site.js"></script>
+  <script src="/settings.js"></script>
+  <style>
+    body {
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #111;
+    }
+    img {
+      max-width: 95%;
+      max-height: 95%;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    }
+    .close-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      font-size: 24px;
+      color: white;
+      background: rgba(0,0,0,0.5);
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+    .close-button:hover {
+      background: rgba(0,0,0,0.8);
+    }
+  </style>
+</head>
+<body>
+  <button class="close-button" onclick="closeViewer()">✖</button>
+  <img id="viewerImg" src="" alt="Full-size Image">
+  
+  <script>
+    // Browsers only let scripts close some tabs, so otherwise go back
+    function closeViewer() {
+      window.close();
+      setTimeout(() => history.back(), 100);
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const imgSrc = params.get('img');
+    if (imgSrc) {
+      document.getElementById('viewerImg').src = imgSrc;
+    } else {
+      document.getElementById('viewerImg').alt = "No image specified";
+    }
+  </script>
+</body>
+</html>

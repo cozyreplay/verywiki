@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>VeryWiki - Search Results</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f9f9f9;
+      color: #333;
+      line-height: 1.6;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      flex-direction: column;
+      padding: 20px;
+      margin: 0;
+    }
+    h1 { font-size: 36px; margin-bottom: 20px; color: #2c3e50; }
+    .result-item { margin-bottom: 10px; font-size: 18px; }
+    .result-item a {
+      text-decoration: none;
+      color: #1abc9c;
+      font-weight: bold;
+    }
+    .result-item a:hover { text-decoration: underline; }
+    footer {
+      background-color: #2c3e50;
+      color: #ecf0f1;
+      text-align: center;
+      padding: 20px;
+      width: 100%;
+      position: relative;
+      bottom: 0;
+    }
+    .page-links { align-self: flex-end; display: flex; align-items: center; gap: 16px; }
+    .page-links a { color: #128f76; }
+  </style>
+  <link rel="stylesheet" href="/settings.css">
+  <script src="/site.js"></script>
+  <script src="/settings.js"></script>
+  <script src="/dialog.js"></script>
+  <script src="/account.js"></script>
+  <script src="/aww.js"></script>
+</head>
+<body>
+
+<nav class="page-links"><a href="/">Home</a>
+  <span class="account-links"></span>
+  <a href="/settings.html" class="settings-link" aria-label="Settings" title="Settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </svg>
+  </a>
+</nav>
+<h1 class="results-title">Search Results</h1>
+<div id="searchResults"></div>
+
+<footer>
+  <p>Powered by VeryWiki 3.5</p>
+  <p data-wiki="contactLine" hidden>Contact us: <a data-wiki="contact"></a></p>
+</footer>
+
+<script>
+// Get the query param
+function getQueryParameter(name) {
+  const urlParams = new URLSearchParams(window.location.search);
+  return urlParams.get(name);
+}
+
+// Fetch search results from backend
+async function searchArticles(query) {
+  const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+  if (!res.ok) throw new Error(`Search failed with status ${res.status}`);
+  return await res.json();
+}
+
+// Leave out the writing guide if the settings ask for that
+function visibleResults(files) {
+  if (!VeryWikiSettings.load().hideGuide) return files;
+  return files.filter(file => file.toLowerCase() !== 'aww-guide.aww');
+}
+
+function rawName(file) {
+  return file.replace(/\.aww$/, '');
+}
+
+// The article's ::displayname, or its raw name if it has none or cannot be read
+async function readDisplayName(file) {
+  try {
+    const res = await fetch(`/api/article/${encodeURIComponent(file)}`);
+    if (!res.ok) throw new Error(`Reading ${file} failed with status ${res.status}`);
+    const sections = parseAwwSections(await res.text());
+    return (sections.displayname || '').split('\n')[0].trim() || rawName(file);
+  } catch (err) {
+    console.error(err);
+    return rawName(file);
+  }
+}
+
+// Each article is read once, even if the results are redrawn
+const displayNameCache = new Map();
+function displayName(file) {
+  if (!displayNameCache.has(file)) displayNameCache.set(file, readDisplayName(file));
+  return displayNameCache.get(file);
+}
+
+// Display search results
+async function showResults(query) {
+  const resultsContainer = document.getElementById('searchResults');
+  resultsContainer.innerHTML = 'Searching...';
+
+  let results;
+  try {
+    results = await searchArticles(query);
+  } catch (err) {
+    console.error(err);
+    resultsContainer.textContent = 'Search failed. Please try again.';
+    return;
+  }
+  renderResults(query, results);
+  // Redraw if the setting changes while this page is open
+  document.addEventListener('verywiki-settings', () => renderResults(query, results));
+}
+
+let latestRender = 0;
+
+async function renderResults(query, allResults) {
+  const render = ++latestRender;
+  const resultsContainer = document.getElementById('searchResults');
+  const results = visibleResults(allResults);
+  const useDisplayNames = VeryWikiSettings.load().displayNames;
+  const labels = await Promise.all(results.map(file => useDisplayNames ? displayName(file) : rawName(file)));
+  // The settings changed again while the names were loading
+  if (render !== latestRender) return;
+  resultsContainer.innerHTML = '';
+
+  if (results.length === 0) {
+    resultsContainer.textContent = `No results found for "${query}".`;
+    return;
+  }
+
+  for (const [i, file] of results.entries()) {
+    const div = document.createElement('div');
+    div.className = 'result-item';
+    const link = document.createElement('a');
+    link.href = `/article.html?aww=${encodeURIComponent(file)}`;
+    link.textContent = labels[i];
+    div.appendChild(link);
+    resultsContainer.appendChild(div);
+  }
+}
+
+const query = getQueryParameter('query');
+if (query) {
+  showResults(query);
+} else {
+  document.getElementById('searchResults').innerHTML = '<p>Please enter a search query.</p>';
+}
+</script>
+
+</body>
+</html>

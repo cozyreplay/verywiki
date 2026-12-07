@@ -1,0 +1,128 @@
+::title AWW Writing Guide
+
+::content
+# Introduction
+**AWW** (Advanced Wiki Writing) is the plain-text format used for VeryWiki articles. Each article is a single file ending in `.aww`, stored in the `articles` folder.
+
+# Sections
+A file is divided into sections. A section starts with two colons and a name, and runs until the next section begins.
+
+<pre><code>&#58;&#58;title My Article
+
+&#58;&#58;content
+# Introduction
+The body of the article goes here.
+
+&#58;&#58;infobox
+Type: Example
+</code></pre>
+
+| Section | Purpose |
+| --- | --- |
+| `::title` | The article's name, written on the same line |
+| `::displayname` | The name shown in search results, written on the same line (optional) |
+| `::content` | The main body, written in Markdown |
+| `::infobox` | The facts shown in the side panel (optional) |
+| `::author` | Who published the article, written on the same line. Added automatically (optional) |
+
+The `::content` and `::infobox` markers must each be on their own line, starting at the very beginning of the line. Any other section name is not displayed.
+
+The title is shown as the heading at the top of the article, so the content does not need to repeat it.
+
+## Display name
+Search results can show a name that differs from the file name. For example, add this to `mercury_(planet).aww`, above the content section:
+
+<pre><code>&#58;&#58;displayname Mercury (planet)
+</code></pre>
+
+The search results then show **Mercury (planet)**. Without a display name, they show the file name without `.aww`. To always see file names, turn off **Use display names in search results** in the settings. The heading on the article page still comes from `::title`.
+
+# Writing content
+The content section uses Markdown.
+
+| You write | You get |
+| --- | --- |
+| `# Heading` | A main heading |
+| `## Subheading` | A smaller heading |
+| `**bold**` | **bold** |
+| `*italic*` | *italic* |
+| `* item` | A bulleted list item |
+| `1. item` | A numbered list item |
+| `[text](https://example.com)` | A link |
+
+Level 1, 2 and 3 headings are added to the Table of Contents automatically.
+
+## Linking to another article
+Use the other article's file name. Write each space in the name as `%20`.
+
+<pre><code>[My other article](/article.html?aww=my%20other%20article.aww)
+</code></pre>
+
+## Images
+Put image files in `public/assets/images`, then refer to them by a path starting with `/assets/images/`.
+
+<pre><code>![A description of the picture](/assets/images/example.png)
+</code></pre>
+
+# Infobox
+Write one `Key: value` pair per line. Text in the infobox is not treated as Markdown.
+
+<pre><code>&#58;&#58;infobox
+Cover: /assets/images/example.png
+Artist: Example Name
+Release Date: January 1, 2026
+</code></pre>
+
+A value ending in `.png`, `.jpg`, `.jpeg`, `.gif` or `.webp` is shown as an image. Clicking it opens the full-size picture.
+
+# Mini infobox
+A mini infobox places a captioned image inside the body of an article. Put it in the content section, with a blank line before and after it.
+
+<pre><code>&#123;&#123;miniinfobox
+Artwork: /assets/images/example.png
+Caption: A short description
+&#125;&#125;
+</code></pre>
+
+Only `Artwork` and `Caption` are used. Other keys are ignored.
+
+# Creating an article
+## From the website
+In an Advanced wiki, publishing needs an account. Use **Sign up** on the home page to make one with a username and a password. No email is needed. Reading and searching work without logging in. A Simple wiki has no accounts, so anyone can publish.
+
+1. Click **Create Page** on the home page, and log in if asked.
+2. Enter the title in the title box. The file name it will be saved as is shown underneath.
+3. To show a different name in search results, fill in **Search result name** (optional).
+4. Write the body in the content box. The toolbar inserts common Markdown and mini infoboxes. You do not need to type any section markers.
+5. To add an infobox, fill in a label and a value for each fact. Use **Add field** for more.
+6. Check the live preview. On narrow screens, switch to it with the **Preview** button.
+7. Click **Publish article**, or press Ctrl+Enter. The new article opens.
+
+Unfinished work is saved as a draft in your browser and restored when you return. **Clear form** deletes it.
+
+If you already have the text of a complete `.aww` file, paste it into the empty content box to fill in the fields.
+
+In an Advanced wiki, your username is saved in the article file but not shown on the page. Any `::author` line you type or paste is replaced.
+
+The file name is taken from the title. Only the letters A to Z, numbers, spaces, hyphens and underscores are kept. Titles can be up to 100 characters. You cannot create an article whose file name already exists.
+
+# Editing an article
+1. Open the article and click **Edit**. In an Advanced wiki you need to be logged in.
+2. Change the title, content or infobox, and check the live preview.
+3. Click **Save changes**, or press Ctrl+Enter.
+
+The file name stays the same even if you change the title, so links keep working. If someone else saves the article while you are editing it, your changes are not saved over theirs. Copy your changes, click **Discard changes** to load the latest text, and add them again.
+
+In an Advanced wiki, the admin can **lock** an article. Only the admin can edit a locked article.
+
+## Revision history
+Click **History** on an article to see the dates it was edited and who edited it. A Simple wiki has no accounts, so its edits are listed under the wiki's name. Earlier versions cannot be viewed.
+
+# Creating a file by hand
+Save a text file ending in `.aww` in the `articles` folder, using the layout shown under **Sections**.
+
+::infobox
+Type: Documentation
+File Extension: .aww
+Body Format: Markdown
+Used By: VeryWiki

@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VeryWiki - Article</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f9f9f9;
+      color: #333;
+      line-height: 1.6;
+      padding: 20px;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+    }
+    .content-wrapper {
+      max-width: 1200px;
+      width: 100%;
+      display: flex;
+      gap: 20px;
+    }
+    .main-article {
+      flex: 3;
+      /* Without this the column can't be narrower than its widest code block,
+         which pushes a large infobox onto its own row */
+      min-width: min(300px, 100%);
+      overflow-wrap: break-word;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .main-article pre, .main-article table { max-width: 100%; overflow-x: auto; }
+    .main-article table { display: block; }
+    .infobox {
+      flex: 1;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+    .mini-infobox {
+      background: #fff;
+      border: 1px solid #bdc3c7;
+      border-radius: 8px;
+      padding: 15px;
+      margin: 20px 0;
+      text-align: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      display: inline-block;
+    }
+    .mini-infobox img {
+      max-width: 100%;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .toc {
+      flex: 1;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 20px;
+    }
+    .toc-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .toc-header h2 { margin: 0; }
+    .toc button { font: inherit; cursor: pointer; }
+    #toc-toggle {
+      font-size: 0.85em;
+      padding: 4px 10px;
+      background: white;
+      color: #333;
+      border: 1px solid #bdc3c7;
+      border-radius: 6px;
+    }
+    #toc-list, #toc-list ul { list-style: none; margin: 0; padding: 0; }
+    #toc-list { margin-top: 12px; }
+    #toc-list ul { padding-left: 14px; }
+    .toc-row { display: flex; align-items: baseline; gap: 4px; }
+    .toc-marker { flex: none; width: 20px; text-align: center; }
+    .toc button.toc-branch { padding: 0; border: none; background: none; color: inherit; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      width: 100%;
+      margin-bottom: 30px;
+      padding-top: 48px; /* room for the settings button */
+    }
+    header img {
+      max-width: 120px;
+    }
+    .search-container {
+      position: relative;
+    }
+    .search-box {
+      padding: 12px 20px;
+      font-size: 16px;
+      border: 2px solid #bdc3c7;
+      border-radius: 25px;
+      outline: none;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      transition: border 0.3s;
+    }
+    .search-box:focus {
+      border-color: #1abc9c;
+    }
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 0.9em;
+      color: #777;
+    }
+    img {
+      max-width: 100%;
+      border-radius: 6px;
+    }
+    .page-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .page-actions :is(a, button) {
+      font: inherit;
+      font-size: 14px;
+      padding: 4px 12px;
+      border: 1px solid #bdc3c7;
+      border-radius: 6px;
+      background: white;
+      color: #128f76;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .page-actions :is(a, button):hover { background: #ecf0f1; }
+    .page-actions .locked-label { font-size: 14px; color: #7f8c8d; margin-right: auto; }
+  </style>
+  <link rel="stylesheet" href="/settings.css">
+  <script src="/site.js"></script>
+  <script src="/settings.js"></script>
+  <script src="/dialog.js"></script>
+  <script src="/account.js"></script>
+  <script src="/vendor/marked.umd.js"></script>
+  <script src="/vendor/purify.min.js"></script>
+  <script src="/aww.js"></script>
+</head>
+<body>
+
+<a href="/settings.html" class="settings-link corner" aria-label="Settings" title="Settings">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+</a>
+
+<span class="account-links corner"></span>
+
+<header>
+  <a href="/"><img class="logo" src="/assets/branding/VeryWikiLogo.png" alt="VeryWiki home" /></a>
+  <div class="search-container">
+    <form action="results.html" method="get">
+      <input type="text" class="search-box" name="query" placeholder="Search the Wiki..." />
+    </form>
+  </div>
+</header>
+
+<div class="content-wrapper">
+  <aside class="toc" id="toc">
+    <div class="toc-header">
+      <h2>Table of Contents</h2>
+      <button type="button" id="toc-toggle" aria-controls="toc-list"></button>
+    </div>
+    <ul id="toc-list"></ul>
+  </aside>
+
+  <article class="main-article" id="mainArticle">
+    <p>Loading article...</p>
+  </article>
+
+  <aside class="infobox" id="infobox" style="display:none"></aside>
+</div>
+
+<footer>
+  <p>Powered by VeryWiki 3.5</p>
+  <p data-wiki="contactLine" hidden>Contact us: <a data-wiki="contact"></a></p>
+</footer>
+
+<script>
+  // Coming back with the Back button can restore the page as it was left
+  window.addEventListener('pageshow', e => { if (e.persisted) window.location.reload(); });
+
+  // --------------------------
+  // TOC open and close
+  // --------------------------
+  const tocToggle = document.getElementById('toc-toggle');
+
+  // Whether the panel is closed is a saved setting, so it carries across articles
+  function showTocState() {
+    const closed = VeryWikiSettings.load().tocClosed;
+    tocToggle.textContent = closed ? 'Show contents' : 'Hide';
+    tocToggle.setAttribute('aria-expanded', String(!closed));
+  }
+  tocToggle.addEventListener('click', () => {
+    VeryWikiSettings.save({ tocClosed: !VeryWikiSettings.load().tocClosed });
+  });
+  document.addEventListener('verywiki-settings', showTocState);
+  showTocState();
+
+  // --------------------------
+  // TOC generator
+  // --------------------------
+
+  // Turns an entry's bullet into a button that opens and closes its subheadings
+  function addBranch(entry) {
+    const list = document.createElement('ul');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'toc-marker toc-branch';
+    button.setAttribute('aria-label', `Subheadings of ${entry.text}`);
+    function setOpen(open) {
+      list.hidden = !open;
+      button.textContent = open ? '\u25BE' : '\u25B8';
+      button.setAttribute('aria-expanded', String(open));
+    }
+    button.addEventListener('click', () => setOpen(list.hidden));
+    setOpen(true);
+    entry.marker.replaceWith(button);
+    entry.item.appendChild(list);
+    entry.list = list;
+  }
+
+  function generateTOC(container) {
+    const toc = document.getElementById('toc-list');
+    toc.innerHTML = '';
+    const usedIds = new Set();
+    const parents = []; // the entries the next heading could sit under
+
+    container.querySelectorAll('h1, h2, h3').forEach(h => {
+      // The prefix keeps heading ids from colliding with page ids such as "infobox"
+      const originalId = 'h-' + h.textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      let id = originalId;
+      let counter = 1;
+      while (usedIds.has(id)) {
+        id = `${originalId}-${counter}`;
+        counter++;
+      }
+      usedIds.add(id);
+      h.id = id;
+
+      const item = document.createElement('li');
+      const row = document.createElement('div');
+      row.className = 'toc-row';
+      const marker = document.createElement('span');
+      marker.className = 'toc-marker';
+      marker.setAttribute('aria-hidden', 'true');
+      marker.textContent = '\u2022';
+      const link = document.createElement('a');
+      link.href = `#${id}`;
+      link.textContent = h.textContent;
+      row.append(marker, link);
+      item.appendChild(row);
+
+      const level = Number(h.tagName[1]);
+      while (parents.length && parents[parents.length - 1].level >= level) parents.pop();
+      const parent = parents[parents.length - 1];
+      if (parent && !parent.list) addBranch(parent);
+      (parent ? parent.list : toc).appendChild(item);
+      parents.push({ level, item, marker, text: h.textContent, list: null });
+    });
+  }
+
+  // --------------------------
+  // Edit, history and lock
+  // --------------------------
+  function actionLink(text, href) {
+    const a = document.createElement('a');
+    a.href = href;
+    a.textContent = text;
+    return a;
+  }
+
+  async function fetchInfo(file) {
+    const res = await fetch(`/api/article-info/${encodeURIComponent(file)}`);
+    if (!res.ok) throw new Error(`Reading the article's details failed with status ${res.status}`);
+    return res.json();
+  }
+
+  function pageActions(file, info) {
+    const bar = document.createElement('nav');
+    bar.className = 'page-actions';
+    bar.setAttribute('aria-label', 'Article actions');
+
+    if (info.locked) {
+      const label = document.createElement('span');
+      label.className = 'locked-label';
+      label.textContent = info.canLock ? '🔒 Locked: only you can edit it' : '🔒 Locked by the admin';
+      bar.append(label);
+    }
+
+    const editUrl = `/main/create.html?edit=${encodeURIComponent(file)}`;
+    if (info.canEdit) bar.append(actionLink('Edit', editUrl));
+    // Logged-out visitors to an Advanced wiki are asked to log in first
+    else if (!info.locked && VeryWikiAccount.enabled()) bar.append(actionLink('Edit', VeryWikiAccount.pageUrl('login', editUrl)));
+    bar.append(actionLink('History', `/history.html?aww=${encodeURIComponent(file)}`));
+
+    if (info.canLock) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = info.locked ? 'Unlock' : 'Lock';
+      button.addEventListener('click', async () => {
+        const sure = await VeryWikiDialog.confirm(info.locked
+          ? { title: 'Unlock this article?', message: 'Anyone who is logged in will be able to edit it.', confirmText: 'Unlock' }
+          : { title: 'Lock this article?', message: 'Only you, the admin, will be able to edit it.', confirmText: 'Lock' });
+        if (!sure) return;
+        button.disabled = true;
+        try {
+          await VeryWikiAccount.post('/api/lock-article', { file, locked: !info.locked });
+          bar.replaceWith(pageActions(file, await fetchInfo(file)));
+        } catch (err) {
+          button.disabled = false;
+          VeryWikiDialog.notice('Could not change the lock', err.message);
+        }
+      });
+      bar.append(button);
+    }
+    return bar;
+  }
+
+  // The article stays readable if its details cannot be loaded
+  async function showActions(file) {
+    if (!VeryWikiSite.setupDone) return;
+    try {
+      document.getElementById('mainArticle').prepend(pageActions(file, await fetchInfo(file)));
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  // --------------------------
+  // Load article
+  // --------------------------
+  (async function loadArticle() {
+    const article = document.getElementById('mainArticle');
+    const awwFile = new URLSearchParams(window.location.search).get('aww');
+    if (!awwFile) {
+      article.innerHTML = '<p>No article specified.</p>';
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/article/${encodeURIComponent(awwFile)}`);
+      if (!res.ok) {
+        article.innerHTML = '<p>Article not found.</p>';
+        return;
+      }
+      const sections = parseAwwSections(await res.text());
+
+      const body = document.createElement('div');
+      body.innerHTML = renderContent(sections.content || '');
+      article.replaceChildren(body);
+
+      const title = (sections.title || '').split('\n')[0].trim();
+      if (title) {
+        document.title = `${VeryWikiSite.name} - ${title}`;
+        const heading = document.createElement('h1');
+        heading.textContent = title;
+        article.prepend(heading);
+      }
+
+      generateTOC(body);
+
+      // sidebar infobox
+      if (sections.infobox) {
+        const infobox = document.getElementById('infobox');
+        infobox.innerHTML = renderInfobox(sections.infobox);
+        infobox.style.display = '';
+      }
+
+      await showActions(awwFile);
+    } catch (err) {
+      console.error(err);
+      article.innerHTML = '<p>Failed to load the article.</p>';
+    }
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - VeryWiki</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f9f9f9;
+      color: #333;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    a { color: #128f76; }
+
+    .topbar, main { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 20px; }
+    .topbar { display: flex; align-items: center; gap: 16px; padding-top: 16px; padding-bottom: 16px; }
+    .topbar img { display: block; max-width: 56px; max-height: 56px; }
+    .topbar h1 { font-size: 28px; color: #2c3e50; flex: 1; }
+
+    main { flex: 1; }
+    .panel { background: #fff; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); padding: 20px; margin-bottom: 20px; }
+    .panel h2 { font-size: 20px; color: #2c3e50; margin-bottom: 8px; }
+
+    .setting { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid #ecf0f1; }
+    .setting label { cursor: pointer; }
+    .field-label { display: block; font-weight: 600; color: #2c3e50; }
+    .hint { display: block; font-size: 13px; color: #6b7778; }
+
+    select { font: inherit; padding: 6px 10px; min-width: 150px; border: 1px solid #bdc3c7; border-radius: 6px; }
+    input[type="checkbox"] { width: 22px; height: 22px; flex: none; accent-color: #16a085; cursor: pointer; }
+
+    .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 16px; }
+    button { font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid #bdc3c7; background: #fff; color: #2c3e50; padding: 6px 12px; }
+    button:hover { background: #ecf0f1; }
+
+    .account-form { padding: 14px 0; border-bottom: 1px solid #ecf0f1; }
+    .account-form:last-child { border-bottom: none; }
+    .account-form h3 { font-size: 16px; color: #2c3e50; }
+    .account-form label { display: block; margin: 8px 0; }
+    .account-form input { display: block; width: 100%; max-width: 320px; font: inherit; padding: 6px 10px; border: 1px solid #bdc3c7; border-radius: 6px; }
+    .account-form button { margin-top: 4px; }
+    .account-form .message { min-height: 1.6em; }
+    .account-form input[type="checkbox"] { display: inline-block; width: 18px; height: 18px; margin-right: 8px; vertical-align: middle; }
+    .account-form input[type="file"] { border: none; padding: 6px 0; }
+    .danger { color: #c0392b; }
+    .error { color: #c0392b; }
+    [hidden] { display: none !important; }
+
+    .sample { display: flow-root; }
+    .mini-infobox { float: right; margin: 0 0 12px 16px; padding: 12px; background: #fff; border: 1px solid #bdc3c7; border-radius: 8px; text-align: center; }
+    .mini-infobox img { display: block; border-radius: 6px; margin-bottom: 8px; }
+
+    footer { background: #2c3e50; color: #ecf0f1; text-align: center; padding: 20px; margin-top: 10px; font-size: 14px; }
+    footer a { color: #ecf0f1; }
+  </style>
+  <link rel="stylesheet" href="/settings.css">
+  <script src="/site.js"></script>
+  <script src="/settings.js"></script>
+  <script src="/dialog.js"></script>
+  <script src="/account.js"></script>
+</head>
+<body>
+
+  <header class="topbar">
+    <a href="/"><img class="logo" src="/assets/branding/VeryWikiLogo.png" alt="VeryWiki home"></a>
+    <h1>Settings</h1>
+    <a href="/">Home</a>
+    <span class="account-links"></span>
+  </header>
+
+  <main>
+    <form class="panel" id="settings" autocomplete="off">
+      <div class="setting">
+        <label for="darkMode"><span class="field-label">Dark mode</span><span class="hint">Light text on a dark background.</span></label>
+        <input type="checkbox" id="darkMode" name="darkMode">
+      </div>
+
+      <div class="setting">
+        <label for="textSize"><span class="field-label">Text size</span><span class="hint">Articles, search results and the editor preview.</span></label>
+        <select id="textSize" name="textSize">
+          <option value="small">Small</option>
+          <option value="default">Default</option>
+          <option value="large">Large</option>
+          <option value="xlarge">Extra large</option>
+        </select>
+      </div>
+
+      <div class="setting">
+        <label for="infoboxSize"><span class="field-label">Infobox size</span><span class="hint">Width of the side panel on article pages.</span></label>
+        <select id="infoboxSize" name="infoboxSize">
+          <option value="small">Small</option>
+          <option value="default">Default</option>
+          <option value="large">Large</option>
+          <option value="xlarge">Extra large</option>
+        </select>
+      </div>
+
+      <div class="setting">
+        <label for="miniInfoboxSize"><span class="field-label">Mini infobox size</span><span class="hint">Width of the captioned images inside articles.</span></label>
+        <select id="miniInfoboxSize" name="miniInfoboxSize">
+          <option value="small">Small</option>
+          <option value="default">Default</option>
+          <option value="large">Large</option>
+          <option value="xlarge">Extra large</option>
+        </select>
+      </div>
+
+      <div class="setting">
+        <label for="homeLogoSize"><span class="field-label">Home page logo size</span><span class="hint">Make the logo on the home page larger.</span></label>
+        <select id="homeLogoSize" name="homeLogoSize">
+          <option value="default">Default</option>
+          <option value="large">Large</option>
+          <option value="xlarge">Extra large</option>
+        </select>
+      </div>
+
+      <div class="setting">
+        <label for="displayNames"><span class="field-label">Use display names in search results</span><span class="hint">Turn off to show raw file names, such as mercury_(planet).</span></label>
+        <input type="checkbox" id="displayNames" name="displayNames">
+      </div>
+
+      <div class="setting">
+        <label for="hideGuide"><span class="field-label">Hide the writing guide from search results</span><span class="hint">The guide stays available from the Create Page screen.</span></label>
+        <input type="checkbox" id="hideGuide" name="hideGuide">
+      </div>
+
+      <div class="setting">
+        <label for="hideToc"><span class="field-label">Remove the table of contents</span><span class="hint">Article pages show no table of contents at all.</span></label>
+        <input type="checkbox" id="hideToc" name="hideToc">
+      </div>
+
+      <div class="actions">
+        <span class="hint" id="status" role="status">Changes are saved automatically in this browser.</span>
+        <button type="button" id="reset">Reset to defaults</button>
+      </div>
+    </form>
+
+    <section class="panel" id="wikiPanel" aria-labelledby="wikiHeading" hidden>
+      <h2 id="wikiHeading">Wiki</h2>
+      <p class="hint" id="wikiInfo"></p>
+
+      <form class="account-form" id="wikiForm">
+        <label>Wiki name
+          <input type="text" name="wikiName" maxlength="60" required>
+        </label>
+        <label>Bio <span class="hint">Shown under the name on the home page. Optional.</span>
+          <input type="text" name="bio" maxlength="150">
+        </label>
+        <label>Contact email <span class="hint">Shown in the footer. Leave blank to hide it.</span>
+          <input type="email" name="contact" maxlength="100">
+        </label>
+        <label>New logo <span class="hint">PNG, JPG, GIF or WebP, 2 MB at most.</span>
+          <input type="file" name="logo" accept="image/png,image/jpeg,image/gif,image/webp">
+        </label>
+        <label id="removeLogoLabel" hidden><input type="checkbox" name="removeLogo">Go back to the standard logo</label>
+        <label>New light logo for dark mode <span class="hint">Optional. Without it, your logo is used in both.</span>
+          <input type="file" name="lightLogo" accept="image/png,image/jpeg,image/gif,image/webp">
+        </label>
+        <label id="removeLightLogoLabel" hidden><input type="checkbox" name="removeLightLogo">Remove the light logo</label>
+        <label id="networkLabel" hidden><input type="checkbox" name="network">Let other devices connect
+          <span class="hint">Off: only this computer can open the wiki. On: anyone who can reach this computer can open it. In a Simple wiki they can also publish.</span>
+        </label>
+        <label><input type="checkbox" name="keepVersions">Keep a hidden copy of old versions
+          <span class="hint">Each edit first saves the old text in the data/old-versions folder, so it can be restored by hand. It is never shown on the website, and uses some disk space. Turning this off keeps the copies already saved.</span>
+        </label>
+        <button type="submit">Save wiki details</button>
+        <p class="message hint" role="status"></p>
+      </form>
+
+      <form class="account-form" id="resetForm">
+        <h3 class="field-label">Reset wiki to bare bones</h3>
+        <p class="hint">Removes every article except the writing guide, the images in assets/images, all accounts and these wiki details, then shows the setup window again. A copy is saved in the backups folder first.</p>
+        <label id="resetPasswordLabel" hidden>Admin password
+          <input type="password" name="password" autocomplete="current-password">
+        </label>
+        <button type="submit" class="danger">Reset wiki to bare bones</button>
+        <p class="message hint" role="status"></p>
+      </form>
+    </section>
+
+    <section class="panel" id="accountPanel" aria-labelledby="accountHeading" hidden>
+      <h2 id="accountHeading">Account</h2>
+      <p class="hint" id="accountInfo">Checking your login…</p>
+
+      <div id="accountForms" hidden>
+        <form class="account-form" id="passwordForm">
+          <h3 class="field-label">Change password</h3>
+          <input type="text" name="username" autocomplete="username" hidden>
+          <label>Current password
+            <input type="password" name="currentPassword" autocomplete="current-password" required>
+          </label>
+          <label>New password
+            <input type="password" name="newPassword" autocomplete="new-password" minlength="8" maxlength="128" required>
+          </label>
+          <label>Repeat new password
+            <input type="password" name="repeatPassword" autocomplete="new-password" required>
+          </label>
+          <button type="submit">Change password</button>
+          <p class="message hint" role="status"></p>
+        </form>
+
+        <form class="account-form" id="deleteForm">
+          <h3 class="field-label">Delete account</h3>
+          <p class="hint">Your articles stay. The username cannot be registered again.</p>
+          <label>Password
+            <input type="password" name="password" autocomplete="current-password" required>
+          </label>
+          <button type="submit" class="danger">Delete my account</button>
+          <p class="message hint" role="status"></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Preview">
+      <h2>Preview</h2>
+      <div class="sample">
+        <div class="mini-infobox">
+          <img class="logo" src="/assets/branding/VeryWikiLogo.png" alt="">
+          <p><em>Mini infobox</em></p>
+        </div>
+        <p>This sample shows your text size and mini infobox size. The infobox size applies to the side panel on article pages.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Powered by VeryWiki 3.5</p>
+    <p data-wiki="contactLine" hidden>Contact us: <a data-wiki="contact"></a></p>
+  </footer>
+
+  <script>
+    const form = document.getElementById('settings');
+    const status = document.getElementById('status');
+
+    function fill() {
+      for (const [name, value] of Object.entries(VeryWikiSettings.load())) {
+        const control = form.elements[name];
+        if (!control) continue; // changed elsewhere, such as the contents button
+        if (control.type === 'checkbox') control.checked = value;
+        else control.value = value;
+      }
+    }
+
+    function report(saved) {
+      status.textContent = saved
+        ? 'Saved.'
+        : 'Your browser is blocking storage, so settings will not be kept.';
+    }
+
+    form.addEventListener('change', e => {
+      const control = e.target;
+      report(VeryWikiSettings.save({
+        [control.name]: control.type === 'checkbox' ? control.checked : control.value
+      }));
+    });
+
+    form.addEventListener('submit', e => e.preventDefault());
+
+    document.getElementById('reset').addEventListener('click', () => {
+      report(VeryWikiSettings.reset());
+      fill();
+    });
+
+    // ---------- Account ----------
+
+    const accountInfo = document.getElementById('accountInfo');
+
+    document.getElementById('accountPanel').hidden = !VeryWikiAccount.enabled();
+
+    VeryWikiAccount.current().then(username => {
+      if (username === undefined) {
+        accountInfo.textContent = 'Could not reach the server to check your login.';
+      } else if (username === null) {
+        const link = document.createElement('a');
+        link.href = VeryWikiAccount.pageUrl('login', '/settings.html');
+        link.textContent = 'Log in';
+        accountInfo.replaceChildren(link, ' to change your password or delete your account.');
+      } else {
+        accountInfo.textContent = `Logged in as ${username}.`;
+        document.querySelector('#passwordForm [name="username"]').value = username;
+        document.getElementById('accountForms').hidden = false;
+        // The admin can only remove their account by resetting the wiki
+        document.getElementById('deleteForm').hidden = VeryWikiSite.canManage;
+      }
+    });
+
+    function accountForm(id, send) {
+      const form = document.getElementById(id);
+      const button = form.querySelector('button');
+      const message = form.querySelector('.message');
+      form.addEventListener('submit', async e => {
+        e.preventDefault();
+        message.classList.remove('error');
+        message.textContent = '';
+        button.disabled = true;
+        try {
+          message.textContent = await send(form.elements) || '';
+        } catch (err) {
+          message.classList.add('error');
+          message.textContent = err.message;
+        }
+        button.disabled = false;
+      });
+    }
+
+    accountForm('passwordForm', async fields => {
+      const newPassword = fields.newPassword.value;
+      if (newPassword !== fields.repeatPassword.value) throw new Error('The new passwords do not match.');
+      await VeryWikiAccount.post('/api/change-password', { currentPassword: fields.currentPassword.value, newPassword });
+      document.getElementById('passwordForm').reset();
+      return 'Password changed. Other logins for this account have been signed out.';
+    });
+
+    accountForm('deleteForm', async fields => {
+      const sure = await VeryWikiDialog.confirm({
+        title: 'Delete your account?',
+        message: 'This cannot be undone.',
+        confirmText: 'Delete account',
+        danger: true
+      });
+      if (!sure) return;
+      await VeryWikiAccount.post('/api/delete-account', { password: fields.password.value });
+      window.location.href = '/';
+    });
+
+    // ---------- Wiki ----------
+
+    // Only the admin, or in a Simple wiki the server's own computer, sees this
+    if (VeryWikiSite.canManage) {
+      const fields = document.getElementById('wikiForm').elements;
+      fields.wikiName.value = VeryWikiSite.name;
+      fields.bio.value = VeryWikiSite.bio;
+      fields.contact.value = VeryWikiSite.contact;
+      document.getElementById('removeLogoLabel').hidden = !VeryWikiSite.logo;
+      document.getElementById('removeLightLogoLabel').hidden = !VeryWikiSite.lightLogo;
+      fields.network.checked = VeryWikiSite.network;
+      fields.keepVersions.checked = VeryWikiSite.keepVersions;
+      document.getElementById('networkLabel').hidden = !VeryWikiSite.isLocal;
+      const advanced = VeryWikiAccount.enabled();
+      document.getElementById('wikiInfo').textContent = advanced
+        ? 'This is an Advanced wiki. You are its admin.'
+        : 'This is a Simple wiki. These options only appear on the computer running the server.';
+      document.getElementById('resetPasswordLabel').hidden = !advanced;
+      document.querySelector('#resetForm [name="password"]').required = advanced;
+      document.getElementById('wikiPanel').hidden = false;
+    }
+
+    accountForm('wikiForm', async fields => {
+      const read = input => input.files[0] ? VeryWikiAccount.readImage(input.files[0]) : undefined;
+      await VeryWikiAccount.post('/api/wiki', {
+        name: fields.wikiName.value,
+        bio: fields.bio.value,
+        contact: fields.contact.value,
+        logo: await read(fields.logo),
+        lightLogo: await read(fields.lightLogo),
+        removeLogo: fields.removeLogo.checked,
+        removeLightLogo: fields.removeLightLogo.checked,
+        network: VeryWikiSite.isLocal ? fields.network.checked : undefined,
+        keepVersions: fields.keepVersions.checked
+      });
+      // Reloading shows the new details everywhere on the page
+      window.location.reload();
+    });
+
+    accountForm('resetForm', async fields => {
+      const sure = await VeryWikiDialog.confirm({
+        title: 'Reset the whole wiki?',
+        message: 'Articles, images, accounts and wiki details will be removed. A copy is saved in the backups folder.',
+        confirmText: 'Reset wiki',
+        danger: true
+      });
+      if (!sure) return;
+      await VeryWikiAccount.post('/api/reset', { password: fields.password.value });
+      try { localStorage.removeItem('verywiki-draft'); } catch {}
+      window.location.replace('/');
+    });
+
+    fill();
+    // Another tab may change the settings while this page is open
+    window.addEventListener('storage', fill);
+    window.addEventListener('pageshow', fill);
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Article - VeryWiki</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f9f9f9;
+      color: #333;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    a { color: #128f76; }
+
+    .topbar, main { width: 100%; max-width: 1300px; margin: 0 auto; padding: 0 20px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding-top: 16px; padding-bottom: 16px; }
+    .topbar img { display: block; max-width: 56px; max-height: 56px; }
+    .topbar h1 { font-size: 28px; color: #2c3e50; flex: 1; }
+
+    main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+    .panel { background: #fff; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); padding: 20px; }
+
+    .field { margin-bottom: 20px; }
+    .field-label { display: block; font-weight: 600; color: #2c3e50; margin-bottom: 6px; }
+    .optional { font-weight: normal; color: #7f8c8d; font-size: 14px; }
+    .hint { font-size: 13px; color: #6b7778; margin-top: 6px; }
+    .error { color: #c0392b; }
+
+    input, textarea {
+      width: 100%;
+      font: inherit;
+      color: inherit;
+      padding: 9px 12px;
+      border: 1px solid #bdc3c7;
+      border-radius: 6px;
+      outline: none;
+    }
+    input:focus, textarea:focus { border-color: #1abc9c; box-shadow: 0 0 0 3px rgba(26,188,156,0.2); }
+    [aria-invalid="true"] { border-color: #c0392b; }
+    #title { font-size: 20px; }
+
+    button { font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid #bdc3c7; background: #fff; color: #2c3e50; padding: 6px 12px; }
+    button:hover { background: #ecf0f1; }
+    button:focus-visible { outline: 2px solid #16a085; outline-offset: 2px; }
+    button:disabled { cursor: default; opacity: 0.6; }
+    .primary { background: #16a085; border-color: #16a085; color: #fff; font-weight: 600; padding: 10px 22px; }
+    .primary:hover { background: #128f76; }
+    .primary:disabled:hover { background: #16a085; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; background: #f3f5f6; border: 1px solid #bdc3c7; border-bottom: none; border-radius: 6px 6px 0 0; }
+    .toolbar button { font-size: 14px; padding: 3px 10px; }
+    #content { display: block; min-height: 340px; resize: vertical; border-radius: 0 0 6px 6px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; }
+
+    .row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto auto; gap: 6px; margin-bottom: 6px; }
+    .row button { padding: 4px 11px; }
+
+    .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid #ecf0f1; padding-top: 16px; }
+    #status { margin-top: 10px; min-height: 1.6em; }
+
+    .notice { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: #e8f8f5; border: 1px solid #a3e4d7; border-radius: 8px; padding: 10px 16px; }
+
+    .preview-panel { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; overflow-wrap: anywhere; }
+    .preview-heading { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #7f8c8d; margin-bottom: 12px; }
+    #previewTitle { font-size: 32px; color: #2c3e50; border-bottom: 2px solid #bdc3c7; margin-bottom: 16px; }
+    #previewTitle.placeholder, .placeholder { color: #95a5a6; }
+    #previewInfobox { background: #ecf0f1; border-radius: 8px; padding: 15px; margin-bottom: 16px; }
+    #previewInfobox p { margin: 6px 0; }
+
+    /* Rendered Markdown */
+    .rendered h1, .rendered h2, .rendered h3 { color: #2c3e50; line-height: 1.3; margin: 18px 0 8px; }
+    .rendered p, .rendered pre, .rendered table, .rendered blockquote { margin-bottom: 12px; }
+    .rendered ul, .rendered ol { margin: 0 0 12px 24px; }
+    .rendered pre { background: #f3f5f6; padding: 12px; border-radius: 6px; overflow-x: auto; }
+    .rendered table { border-collapse: collapse; }
+    .rendered th, .rendered td { border: 1px solid #bdc3c7; padding: 4px 10px; }
+    .rendered blockquote { border-left: 4px solid #bdc3c7; padding-left: 12px; color: #6b7778; }
+    img { max-width: 100%; border-radius: 6px; }
+    .mini-infobox { float: right; max-width: 160px; margin: 0 0 16px 16px; padding: 12px; border: 1px solid #bdc3c7; border-radius: 8px; text-align: center; }
+    .preview-body { display: flow-root; }
+
+    .view-tabs { display: none; }
+
+    footer { background: #2c3e50; color: #ecf0f1; text-align: center; padding: 20px; margin-top: 30px; font-size: 14px; }
+    footer a { color: #ecf0f1; }
+
+    @media (max-width: 900px) {
+      main { grid-template-columns: minmax(0, 1fr); }
+      .view-tabs { display: flex; gap: 8px; position: sticky; top: 0; z-index: 10; background: #f9f9f9; padding: 8px 0; }
+      .view-tabs button { flex: 1; }
+      .view-tabs button[aria-pressed="true"] { background: #2c3e50; border-color: #2c3e50; color: #fff; }
+      .preview-panel { position: static; max-height: none; }
+      main[data-view="write"] .preview-panel, main[data-view="preview"] .editor-panel { display: none; }
+    }
+  </style>
+  <link rel="stylesheet" href="/settings.css">
+  <script src="/site.js"></script>
+  <script src="/settings.js"></script>
+  <script src="/dialog.js"></script>
+  <script src="/account.js"></script>
+  <script src="/vendor/marked.umd.js"></script>
+  <script src="/vendor/purify.min.js"></script>
+  <script src="/aww.js"></script>
+</head>
+<body>
+
+  <header class="topbar">
+    <a href="/"><img class="logo" src="/assets/branding/VeryWikiLogo.png" alt="VeryWiki home"></a>
+    <h1 id="heading">Create an article</h1>
+    <span class="account-links"></span>
+    <a href="/article.html?aww=aww-guide.aww" target="_blank" rel="noopener">Writing guide</a>
+    <a href="/settings.html" class="settings-link" aria-label="Settings" title="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+    </a>
+  </header>
+
+  <main data-view="write">
+    <div class="notice" id="draftNotice" hidden>
+      <span id="draftMessage">Your unpublished draft was restored.</span>
+      <button type="button" id="dismissNotice">OK</button>
+    </div>
+
+    <div class="view-tabs">
+      <button type="button" data-view="write" aria-pressed="true">Write</button>
+      <button type="button" data-view="preview" aria-pressed="false">Preview</button>
+    </div>
+
+    <form class="panel editor-panel" id="editor" autocomplete="off" novalidate>
+      <div class="field">
+        <label class="field-label" for="title">Title</label>
+        <input type="text" id="title" maxlength="100" placeholder="e.g. Mercury" aria-describedby="titleHint">
+        <p class="hint" id="titleHint" aria-live="polite"></p>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="displayName">Search result name <span class="optional">(optional)</span></label>
+        <input type="text" id="displayName" maxlength="100" placeholder="e.g. Mercury (planet)" aria-describedby="displayNameHint">
+        <p class="hint" id="displayNameHint">Shown in search results instead of the file name.</p>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="content">Content</label>
+        <div class="toolbar" role="group" aria-label="Formatting">
+          <button type="button" data-format="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+          <button type="button" data-format="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+          <button type="button" data-format="heading">Heading</button>
+          <button type="button" data-format="subheading">Subheading</button>
+          <button type="button" data-format="bullets">• List</button>
+          <button type="button" data-format="numbers">1. List</button>
+          <button type="button" data-format="link">Link</button>
+          <button type="button" data-format="image">Image</button>
+          <button type="button" data-format="mini">Mini infobox</button>
+        </div>
+        <textarea id="content" aria-describedby="contentHint" placeholder="# Introduction
+Write your article here using Markdown."></textarea>
+        <p class="hint" id="contentHint" aria-live="polite"></p>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Infobox <span class="optional">(optional)</span></span>
+        <div id="rows"></div>
+        <button type="button" id="addRow">+ Add field</button>
+        <p class="hint">Facts shown beside the article. To show an image, enter its path, such as /assets/images/example.png.</p>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="clear">Clear form</button>
+        <a id="cancel" hidden>Cancel</a>
+        <button type="submit" class="primary" id="publish" title="Ctrl+Enter">Publish article</button>
+      </div>
+      <p id="status" role="status"></p>
+    </form>
+
+    <section class="panel preview-panel" aria-label="Preview">
+      <p class="preview-heading">Live preview</p>
+      <h2 id="previewTitle"></h2>
+      <div id="previewInfobox" hidden></div>
+      <div id="previewContent" class="rendered preview-body"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Powered by VeryWiki 3.5</p>
+    <p data-wiki="contactLine" hidden>Contact us: <a data-wiki="contact"></a></p>
+  </footer>
+
+  <script>
+    // With ?edit=<file>.aww the page edits that article instead of creating one
+    const editFile = new URLSearchParams(window.location.search).get('edit');
+    const DRAFT_KEY = editFile ? `verywiki-draft:edit:${editFile}` : 'verywiki-draft';
+    const $ = id => document.getElementById(id);
+    const main = document.querySelector('main');
+    const form = $('editor');
+    const titleInput = $('title');
+    const displayNameInput = $('displayName');
+    const contentInput = $('content');
+    const rows = $('rows');
+
+    let existingFiles = new Set(); // lower-cased file names
+    let publishing = false;
+    let saveTimer;
+    // Used when editing
+    let original = null; // the form as filled from the saved article
+    let baseVersion = ''; // the version of the article the changes are based on
+    let extraSections = ''; // sections the form has no box for, kept as they are
+
+    // ---------- File format ----------
+
+    // Must match the sanitizing in server.js
+    function toFileName(title) {
+      return title.replace(/[^a-z0-9-_ ]/gi, '').trim();
+    }
+
+    // Build the file text, used for both the preview and the saved article
+    function buildAww(title, displayName, content, fields) {
+      // The boxes above the content supply the title and display name, and the
+      // server adds the author
+      const body = content.replace(/^::(title|displayname|author)\b.*$/gm, '').trim();
+      const displayLine = displayName.trim() ? `::displayname ${displayName.trim()}\n` : '';
+      let text = `::title ${title}\n${displayLine}\n::content\n${body}\n`;
+      const lines = fields
+        .filter(f => f.key.trim() && f.value.trim())
+        .map(f => `${f.key.trim()}: ${f.value.trim()}`);
+      if (lines.length) text += `\n::infobox\n${lines.join('\n')}\n`;
+      return text + extraSections;
+    }
+
+    // ---------- Form state ----------
+
+    function getFields() {
+      return [...rows.children].map(row => {
+        const [key, value] = row.querySelectorAll('input');
+        return { key: key.value, value: value.value };
+      });
+    }
+
+    function getState() {
+      return { title: titleInput.value, displayName: displayNameInput.value, content: contentInput.value, fields: getFields() };
+    }
+
+    // A parsed .aww file as form values
+    function toState(sections) {
+      return {
+        title: (sections.title || '').split('\n')[0],
+        displayName: (sections.displayname || '').split('\n')[0],
+        content: sections.content || '',
+        fields: parseKeyValueLines(sections.infobox || '').map(([key, value]) => ({ key, value }))
+      };
+    }
+
+    function isUnchanged(state) {
+      return JSON.stringify(state) === JSON.stringify(original);
+    }
+
+    function isEmpty(state) {
+      return !state.title.trim() && !state.displayName.trim() && !state.content.trim() &&
+             state.fields.every(f => !f.key.trim() && !f.value.trim());
+    }
+
+    function setState(state) {
+      titleInput.value = state.title || '';
+      displayNameInput.value = state.displayName || '';
+      contentInput.value = state.content || '';
+      rows.replaceChildren();
+      (state.fields?.length ? state.fields : [{}]).forEach(addRow);
+    }
+
+    // ---------- Infobox rows ----------
+
+    function addRow(field = {}) {
+      const row = document.createElement('div');
+      row.className = 'row';
+
+      const key = document.createElement('input');
+      key.placeholder = 'Label, e.g. Artist';
+      key.setAttribute('aria-label', 'Infobox label');
+      key.value = field.key || '';
+      // A colon separates the label from the value in the file
+      key.addEventListener('input', () => {
+        if (key.value.includes(':')) key.value = key.value.replace(/:/g, '');
+      });
+
+      const value = document.createElement('input');
+      value.placeholder = 'Value';
+      value.setAttribute('aria-label', 'Infobox value');
+      value.value = field.value || '';
+
+      const up = rowButton('↑', 'Move field up', () => {
+        if (row.previousElementSibling) rows.insertBefore(row, row.previousElementSibling);
+        up.focus();
+        changed();
+      });
+      const remove = rowButton('✕', 'Remove field', () => {
+        row.remove();
+        if (!rows.children.length) addRow();
+        $('addRow').focus();
+        changed();
+      });
+
+      row.append(key, value, up, remove);
+      rows.appendChild(row);
+      return row;
+    }
+
+    function rowButton(text, label, onClick) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = text;
+      button.title = label;
+      button.setAttribute('aria-label', label);
+      button.addEventListener('click', onClick);
+      return button;
+    }
+
+    // Enter moves through the infobox instead of publishing
+    rows.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' || e.ctrlKey || e.metaKey || e.target.tagName !== 'INPUT') return;
+      e.preventDefault();
+      const row = e.target.parentElement;
+      const [key, value] = row.querySelectorAll('input');
+      if (e.target === key) value.focus();
+      else (row.nextElementSibling || addRow()).querySelector('input').focus();
+    });
+
+    $('addRow').addEventListener('click', () => addRow().querySelector('input').focus());
+
+    // ---------- Validation and preview ----------
+
+    function titleProblem() {
+      const title = titleInput.value.trim();
+      if (!title) return 'Enter a title.';
+      // An edited article keeps its file name, whatever the title says
+      if (editFile) return '';
+      const name = toFileName(title);
+      if (!name) return 'The title needs at least one letter (A to Z) or number.';
+      if (/^(con|prn|aux|nul|com\d|lpt\d)$/i.test(name)) return 'This title is reserved by the system. Choose another.';
+      if (existingFiles.has(`${name}.aww`.toLowerCase())) return `An article saved as "${name}.aww" already exists.`;
+      return '';
+    }
+
+    function updateTitleHint(showMissing = false) {
+      const title = titleInput.value.trim();
+      const problem = title || showMissing ? titleProblem() : '';
+      const hint = $('titleHint');
+      const saved = editFile ? `The file name stays ${editFile}, so links keep working.` : `Will be saved as ${toFileName(title)}.aww`;
+      hint.textContent = problem || (title ? saved : '');
+      hint.classList.toggle('error', Boolean(problem));
+      titleInput.setAttribute('aria-invalid', Boolean(problem));
+    }
+
+    function updateContentHint() {
+      const words = contentInput.value.trim().split(/\s+/).filter(Boolean).length;
+      const marker = contentInput.value.match(/^::\w+/m)?.[0];
+      $('contentHint').textContent = marker
+        ? `The line starting with "${marker}" begins a new file section. Check the preview.`
+        : `Markdown is supported. ${words} ${words === 1 ? 'word' : 'words'}.`;
+    }
+
+    function updatePreview() {
+      const { title, displayName, content, fields } = getState();
+      const sections = parseAwwSections(buildAww(title.trim(), displayName, content, fields));
+
+      const heading = $('previewTitle');
+      heading.textContent = title.trim() || 'Untitled article';
+      heading.classList.toggle('placeholder', !title.trim());
+
+      const body = $('previewContent');
+      const infobox = $('previewInfobox');
+      try {
+        body.innerHTML = sections.content
+          ? renderContent(sections.content)
+          : '<p class="placeholder">Start writing to see your article here.</p>';
+        infobox.innerHTML = sections.infobox ? renderInfobox(sections.infobox) : '';
+        infobox.hidden = !sections.infobox;
+      } catch (err) {
+        console.error(err);
+        body.textContent = 'Preview is unavailable. Reload the page.';
+        infobox.hidden = true;
+      }
+    }
+
+    // Links in the preview open separately so the editor stays put
+    document.querySelector('.preview-panel').addEventListener('click', e => {
+      const link = e.target.closest('a[href]');
+      if (!link) return;
+      e.preventDefault();
+      if (!link.getAttribute('href').startsWith('#')) window.open(link.href, '_blank', 'noopener');
+    });
+
+    // ---------- Drafts ----------
+
+    function saveDraft() {
+      clearTimeout(saveTimer);
+      try {
+        // Until the article has loaded, an earlier draft must be left alone
+        if (editFile && !original) return;
+        const state = getState();
+        if (editFile ? isUnchanged(state) : isEmpty(state)) localStorage.removeItem(DRAFT_KEY);
+        else localStorage.setItem(DRAFT_KEY, JSON.stringify(editFile ? { ...state, base: baseVersion } : state));
+      } catch (err) {
+        console.warn('Could not save draft', err);
+      }
+    }
+
+    function loadDraft() {
+      try {
+        return JSON.parse(localStorage.getItem(DRAFT_KEY));
+      } catch {
+        return null;
+      }
+    }
+
+    function setStatus(message, isError = false) {
+      $('status').textContent = message;
+      $('status').classList.toggle('error', isError);
+    }
+
+    function refresh() {
+      updateTitleHint();
+      updateContentHint();
+      updatePreview();
+    }
+
+    function changed() {
+      setStatus('');
+      refresh();
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveDraft, 400);
+    }
+
+    form.addEventListener('input', changed);
+    // Save anything still waiting on the timer
+    window.addEventListener('pagehide', () => { if (!publishing) saveDraft(); });
+
+    // ---------- Formatting toolbar ----------
+
+    // Replace a range of the textarea, keeping undo working where the browser allows it
+    function replaceRange(start, end, text, selectFrom = text.length, selectLength = 0) {
+      contentInput.focus();
+      contentInput.setSelectionRange(start, end);
+      if (!document.execCommand('insertText', false, text)) {
+        contentInput.setRangeText(text, start, end, 'end');
+        changed();
+      }
+      contentInput.setSelectionRange(start + selectFrom, start + selectFrom + selectLength);
+    }
+
+    function wrap(before, after, placeholder) {
+      const { selectionStart: start, selectionEnd: end, value } = contentInput;
+      const inner = value.slice(start, end) || placeholder;
+      replaceRange(start, end, before + inner + after, before.length, inner.length);
+    }
+
+    function prefixLines(prefix, placeholder) {
+      const { selectionStart, selectionEnd, value } = contentInput;
+      const start = value.lastIndexOf('\n', selectionStart - 1) + 1;
+      // A selection ending just after a line break does not include the next line
+      const last = selectionEnd > selectionStart && value[selectionEnd - 1] === '\n' ? selectionEnd - 1 : selectionEnd;
+      let end = value.indexOf('\n', last);
+      if (end === -1) end = value.length;
+      const selected = value.slice(start, end);
+      const text = (selected || placeholder).split('\n').map((line, i) => prefix(i) + line).join('\n');
+      if (selected) replaceRange(start, end, text, 0, text.length);
+      else replaceRange(start, end, text, prefix(0).length, placeholder.length);
+    }
+
+    function insertBlock(block, placeholder) {
+      const { selectionEnd: at, value } = contentInput;
+      const before = value.slice(0, at);
+      const after = value.slice(at);
+      // Blocks need a blank line on both sides
+      const lead = !before || before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n';
+      const tail = after.startsWith('\n\n') ? '' : after.startsWith('\n') ? '\n' : '\n\n';
+      const text = lead + block + tail;
+      replaceRange(at, at, text, text.indexOf(placeholder), placeholder.length);
+    }
+
+    const formats = {
+      bold: () => wrap('**', '**', 'bold text'),
+      italic: () => wrap('*', '*', 'italic text'),
+      heading: () => prefixLines(() => '# ', 'Heading'),
+      subheading: () => prefixLines(() => '## ', 'Subheading'),
+      bullets: () => prefixLines(() => '* ', 'List item'),
+      numbers: () => prefixLines(i => `${i + 1}. `, 'List item'),
+      link: () => wrap('[', '](https://example.com)', 'link text'),
+      image: () => wrap('![', '](/assets/images/example.png)', 'description'),
+      mini: () => insertBlock('{{miniinfobox\nArtwork: /assets/images/example.png\nCaption: A short description\n}}', '/assets/images/example.png')
+    };
+
+    document.querySelector('.toolbar').addEventListener('click', e => {
+      const button = e.target.closest('button[data-format]');
+      if (button) formats[button.dataset.format]();
+    });
+
+    // Pasting a complete .aww file into an empty content box fills in all the fields
+    contentInput.addEventListener('paste', e => {
+      if (contentInput.value.trim()) return;
+      const text = e.clipboardData.getData('text/plain').replace(/\r\n?/g, '\n');
+      if (!/^::(title|displayname|content|infobox)\b/m.test(text)) return;
+      const sections = parseAwwSections(text);
+      if (!sections.content) return;
+      e.preventDefault();
+
+      const current = getState();
+      const pasted = toState(sections);
+      setState({
+        title: current.title.trim() ? current.title : pasted.title.slice(0, 100),
+        displayName: current.displayName.trim() ? current.displayName : pasted.displayName.slice(0, 100),
+        content: pasted.content,
+        fields: [...current.fields.filter(f => f.key.trim() || f.value.trim()), ...pasted.fields]
+      });
+      changed();
+      setStatus('Imported the pasted .aww file into the fields.');
+    });
+
+    // ---------- Publishing ----------
+
+    function fail(message, element) {
+      setStatus(message, true);
+      main.dataset.view = 'write';
+      syncTabs();
+      element?.focus();
+    }
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (publishing) return;
+
+      updateTitleHint(true);
+      const problem = titleProblem();
+      if (problem) return fail(problem, titleInput);
+      if (!contentInput.value.replace(/^::\w+.*$/gm, '').trim()) {
+        return fail('Write some content before publishing.', contentInput);
+      }
+      const halfRow = [...rows.children].find(row => {
+        const [key, value] = row.querySelectorAll('input');
+        return Boolean(key.value.trim()) !== Boolean(value.value.trim());
+      });
+      if (halfRow) {
+        const empty = [...halfRow.querySelectorAll('input')].find(input => !input.value.trim());
+        return fail('Complete or remove the half-filled infobox field.', empty);
+      }
+
+      if (editFile && isUnchanged(getState())) return fail('You have not changed anything yet.', contentInput);
+
+      const { title, displayName, content, fields } = getState();
+      saveDraft();
+      publishing = true;
+      $('publish').disabled = true;
+      setStatus(editFile ? 'Saving…' : 'Publishing…');
+
+      try {
+        const text = buildAww(title.trim(), displayName, content, fields);
+        const res = await fetch(editFile ? '/api/edit-article' : '/api/create-article', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(editFile
+            ? { file: editFile, content: text, version: baseVersion }
+            : { name: title.trim(), content: text })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          // Someone else saved first. Overwriting would lose their work.
+          if (res.status === 409 && editFile) {
+            publishing = false;
+            $('publish').disabled = false;
+            fail('Not saved: someone else changed this article. Your draft is kept. Copy your changes, use "Discard changes" to load the latest text, then add them again. ');
+            const link = document.createElement('a');
+            link.href = articleUrl;
+            link.target = '_blank';
+            link.rel = 'noopener';
+            link.textContent = 'View the latest version';
+            $('status').append(link);
+            return;
+          }
+          if (res.status === 409) {
+            existingFiles.add(`${toFileName(title)}.aww`.toLowerCase());
+            updateTitleHint();
+          }
+          // The login ran out or ended while the article was being written
+          if (res.status === 401) {
+            publishing = false;
+            $('publish').disabled = false;
+            fail('You are logged out. Your draft is kept. ');
+            const link = document.createElement('a');
+            link.href = loginUrl;
+            link.textContent = editFile ? 'Log in to save' : 'Log in to publish';
+            $('status').append(link);
+            return;
+          }
+          throw new Error(data.error || `The server answered with status ${res.status}.`);
+        }
+        clearTimeout(saveTimer);
+        try { localStorage.removeItem(DRAFT_KEY); } catch {}
+        window.location.href = `/article.html?aww=${encodeURIComponent(data.file)}`;
+        return;
+      } catch (err) {
+        console.error(err);
+        // fetch throws a TypeError when the server cannot be reached
+        fail(err instanceof TypeError ? 'Could not reach the server. Your draft is kept.' : `Could not ${editFile ? 'save' : 'publish'}: ${err.message}`);
+      }
+      publishing = false;
+      $('publish').disabled = false;
+    });
+
+    // Coming back with the Back button can restore the page as it was left
+    window.addEventListener('pageshow', e => { if (e.persisted) window.location.reload(); });
+
+    $('clear').addEventListener('click', async () => {
+      if (editFile) return discardChanges();
+      if (!isEmpty(getState())) {
+        const sure = await VeryWikiDialog.confirm({
+          title: 'Clear the form?',
+          message: 'This deletes your draft and cannot be undone.',
+          confirmText: 'Clear form',
+          danger: true
+        });
+        if (!sure) return;
+      }
+      setState({});
+      $('draftNotice').hidden = true;
+      changed();
+      saveDraft();
+      titleInput.focus();
+    });
+
+    async function discardChanges() {
+      if (!isUnchanged(getState())) {
+        const sure = await VeryWikiDialog.confirm({
+          title: 'Discard your changes?',
+          message: 'The form goes back to the saved article. This cannot be undone.',
+          confirmText: 'Discard changes',
+          danger: true
+        });
+        if (!sure) return;
+      }
+      clearTimeout(saveTimer);
+      try { localStorage.removeItem(DRAFT_KEY); } catch {}
+      // Reloading fetches the latest text. publishing stops pagehide saving the draft again.
+      publishing = true;
+      window.location.reload();
+    }
+
+    document.addEventListener('keydown', e => {
+      // Shortcuts are off while a popup is open
+      if (!(e.ctrlKey || e.metaKey) || document.querySelector('dialog[open]')) return;
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        form.requestSubmit();
+      } else if (e.target === contentInput && (e.key === 'b' || e.key === 'i')) {
+        e.preventDefault();
+        formats[e.key === 'b' ? 'bold' : 'italic']();
+      }
+    });
+
+    // ---------- Narrow screen tabs ----------
+
+    function syncTabs() {
+      document.querySelectorAll('.view-tabs button').forEach(b => {
+        b.setAttribute('aria-pressed', b.dataset.view === main.dataset.view);
+      });
+    }
+
+    document.querySelector('.view-tabs').addEventListener('click', e => {
+      const button = e.target.closest('button[data-view]');
+      if (!button) return;
+      main.dataset.view = button.dataset.view;
+      syncTabs();
+    });
+
+    $('dismissNotice').addEventListener('click', () => { $('draftNotice').hidden = true; });
+
+    // ---------- Start ----------
+
+    const articleUrl = `/article.html?aww=${encodeURIComponent(editFile || '')}`;
+    // In a wiki with accounts, only logged-in users can publish or edit
+    const loginUrl = VeryWikiAccount.pageUrl('login', window.location.pathname + window.location.search);
+    VeryWikiAccount.current().then(username => {
+      if (username === null && VeryWikiAccount.enabled()) window.location.replace(loginUrl);
+    });
+
+    function startCreating() {
+      const draft = loadDraft();
+      setState(draft || {});
+      $('draftNotice').hidden = !draft;
+      refresh();
+
+      // Used to warn about taken titles early; the server still has the final say
+      fetch('/api/articles')
+        .then(res => res.ok ? res.json() : [])
+        .then(files => {
+          existingFiles = new Set(files.map(f => f.toLowerCase()));
+          updateTitleHint();
+        })
+        .catch(err => console.warn('Could not list articles', err));
+    }
+
+    function setEditable(editable) {
+      form.querySelectorAll('input, textarea, button').forEach(control => { control.disabled = !editable; });
+    }
+
+    async function startEditing() {
+      document.title = 'Edit Article - VeryWiki';
+      $('heading').textContent = 'Edit article';
+      $('publish').textContent = 'Save changes';
+      $('clear').textContent = 'Discard changes';
+      $('cancel').href = articleUrl;
+      $('cancel').hidden = false;
+      setState({});
+      // Nothing can be typed until the article has arrived
+      setEditable(false);
+      setStatus('Loading the article…');
+
+      let info;
+      try {
+        const res = await fetch(`/api/article-info/${encodeURIComponent(editFile)}`);
+        if (res.status === 404) return fail('That article was not found.');
+        if (!res.ok) throw new Error(`The server answered with status ${res.status}.`);
+        info = await res.json();
+      } catch (err) {
+        console.error(err);
+        return fail('Could not load the article. Reload the page to try again.');
+      }
+      // Logged-out visitors are already on their way to the login page
+      if (!info.canEdit) {
+        return fail(info.locked ? 'This article is locked. Only the admin can edit it.' : 'You cannot edit this article.');
+      }
+
+      const sections = parseAwwSections(info.content.replace(/\r\n?/g, '\n'));
+      extraSections = Object.entries(sections)
+        .filter(([name]) => !['title', 'displayname', 'content', 'infobox', 'author'].includes(name))
+        .map(([name, value]) => `\n::${name}\n${value}\n`)
+        .join('');
+      const saved = toState(sections);
+      // A hand-written file may have no title
+      saved.title ||= editFile.replace(/\.aww$/, '');
+      setState(saved);
+      // Read back from the form, so that it compares equal until something is typed
+      original = getState();
+      baseVersion = info.version;
+
+      const draft = loadDraft();
+      if (draft) {
+        setState(draft);
+        // Keeping the draft's version means it cannot overwrite newer changes
+        baseVersion = draft.base;
+        $('draftMessage').textContent = draft.base === info.version
+          ? 'Your unsaved changes were restored.'
+          : 'Your unsaved changes were restored, but the article has changed since, so they cannot be saved. Copy what you need, then use "Discard changes".';
+        $('draftNotice').hidden = false;
+      }
+      setEditable(true);
+      setStatus('');
+      refresh();
+    }
+
+    if (editFile) startEditing();
+    else startCreating();
+  </script>
+
+</body>
+</html>

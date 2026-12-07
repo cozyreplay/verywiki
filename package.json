@@ -1,0 +1,18 @@
+{
+  "name": "verywiki",
+  "version": "3.5.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "cozyreplay",
+  "license": "MIT",
+  "description": "A lightweight, locally hosted wiki",
+  "dependencies": {
+    "express": "^5.2.1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
