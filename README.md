@@ -61,7 +61,9 @@ Use it for personal notes, or as a website such as a fan wiki for a game or seri
 
 You need [Node.js](https://nodejs.org) 18 or newer.
 
-1. Download VeryWiki. On GitHub, click **Code**, then **Download ZIP**.
+1. Download VeryWiki, in either of these ways:
+   - Get the packaged `VeryWiki.zip` from the [latest release](https://github.com/cozyreplay/verywiki/releases/latest).
+   - On the repository page, click **Code**, then **Download ZIP**.
 2. Unzip it into a folder of its own.
 3. Start it:
    - **Windows:** double-click `start_wiki.bat`.

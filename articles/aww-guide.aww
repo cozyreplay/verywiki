@@ -1,6 +1,16 @@
 ::title AWW Writing Guide
 
 ::content
+{{miniinfobox
+Artwork: /assets/images/VeryWikiCubeMascots.png
+Caption: The VeryWiki cube mascots
+}}
+
+{{miniinfobox
+Artwork: /assets/images/VeryWikiCubeMascotsLight.png
+Caption: The cube mascots, light version
+}}
+
 # Introduction
 **AWW** (Advanced Wiki Writing) is the plain-text format used for VeryWiki articles. Each article is a single file ending in `.aww`, stored in the `articles` folder.
 

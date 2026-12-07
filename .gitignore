@@ -1,0 +1,16 @@
+# Installed packages
+node_modules/
+
+# Accounts, settings, histories and reset backups
+data/
+backups/
+
+# Your own articles and images (the writing guide and its pictures are kept)
+articles/*
+!articles/aww-guide.aww
+public/assets/images/*
+!public/assets/images/VeryWikiCubeMascots.png
+!public/assets/images/VeryWikiCubeMascotsLight.png
+
+# Leftovers from interrupted saves
+*.tmp
