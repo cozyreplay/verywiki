@@ -45,7 +45,7 @@ Use it for personal notes, or as a website such as a fan wiki for a game or seri
 
 ## Screenshots
 
-![An article with its table of contents and infobox](screenshots/Screenshot%202026-12-07%20074902.png)
+![An article with its table of contents and infobox](screenshots/Screenshot%202026-12-07%20081421.png)
 
 | First-time setup | Home page |
 | :---: | :---: |
@@ -127,7 +127,7 @@ In a shared Simple wiki, anyone who can reach it can publish and edit. Use an Ad
 ### Backups, reset and passwords
 
 - **Back up** the `articles`, `data` and `public/assets/images` folders. `data` holds the accounts, wiki settings, revision histories and old versions.
-- **Reset wiki to bare bones**, under **Settings**, removes articles, images, accounts, histories and wiki settings. A copy is saved in the `backups` folder first. To restore it, stop the wiki and copy the files back.
+- **Reset wiki to bare bones**, under **Settings**, removes articles, images, accounts, histories and wiki settings. The writing guide and its pictures stay. A copy is saved in the `backups` folder first. To restore it, stop the wiki and copy the files back.
 - **Forgotten passwords** cannot be recovered. A user can sign up again under a new name. If the admin password is lost, stop the wiki, delete `data/wiki.json` and run the setup again with a new admin username.
 
 ### Problems

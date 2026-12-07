@@ -15,6 +15,8 @@ const BACKUPS_DIR = path.join(__dirname, 'backups');
 const DEFAULT_LOGO = path.join(__dirname, 'public', 'assets', 'branding', 'VeryWikiLogo.png');
 const DEFAULT_LIGHT_LOGO = path.join(__dirname, 'public', 'assets', 'branding', 'VeryWikiLogoLight.png');
 const KEPT_ARTICLE = 'aww-guide.aww';
+// The writing guide's pictures, which a reset keeps along with it
+const KEPT_IMAGES = ['verywikicubemascots.png', 'verywikicubemascotslight.png'];
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 const DEFAULTS = Object.freeze({ name: 'VeryWiki', bio: 'Free & Open-Source Wiki Tool', contact: '' });
 
@@ -148,7 +150,7 @@ function resetWiki() {
 
   const list = dir => fs.existsSync(dir) ? fs.readdirSync(dir) : [];
   const articles = list(ARTICLES_DIR).filter(f => f.endsWith('.aww') && f.toLowerCase() !== KEPT_ARTICLE);
-  const images = list(IMAGES_DIR);
+  const images = list(IMAGES_DIR).filter(f => !KEPT_IMAGES.includes(f.toLowerCase()));
   const copy = (from, to) => fs.cpSync(from, to, { recursive: true });
 
   for (const file of articles) copy(path.join(ARTICLES_DIR, file), path.join(backup, 'articles', file));
