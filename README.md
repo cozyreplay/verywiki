@@ -38,6 +38,7 @@ Use it for personal notes, or as a website such as a fan wiki for a game or seri
 - Article locking (Advanced wikis)
 - Your own name, bio, logos and contact email
 - A reset that backs everything up first
+- Updates from GitHub, installed from inside the wiki
 
 **Lightweight**
 - No database: each article is a plain text file
@@ -123,6 +124,18 @@ Only the computer running VeryWiki can open it, until you tick **Let other devic
 In a shared Simple wiki, anyone who can reach it can publish and edit. Use an Advanced wiki unless you trust everyone who can connect.
 
 **Putting it on the internet:** VeryWiki does not encrypt connections itself. Put it behind a proxy that provides HTTPS, such as [Caddy](https://caddyserver.com), or passwords will travel unprotected. Finish the setup first, and turn on **Let other devices connect**. The proxy must send the `X-Forwarded-For` header, which Caddy does by default.
+
+### Updates
+
+On the computer running VeryWiki, a popup tells whoever manages the wiki when a new release is out. You can also click **Check for updates** under **Settings**, or turn the automatic check off there. **Update now** downloads the release from GitHub and replaces the program files; then close VeryWiki and start it again.
+
+A popup you close with **Later** is not shown again until a newer version is out. **Show example popup**, also under **Settings**, shows what it looks like without installing anything.
+
+The automatic check and the update need the internet. VeryWiki contacts only GitHub, and only for this.
+
+**Coming from 3.5.0 or earlier?** Those versions cannot update themselves. Stop the wiki, download the new `VeryWiki.zip`, unzip it over your VeryWiki folder and start it again. The zip holds no `data` folder and none of your own articles or images, so they stay. Back them up first to be safe.
+
+Your articles, images, accounts and wiki settings are not touched. Replaced files are copied to `backups/update-<version>-<date>/` first, including any changes you made to the program or the writing guide.
 
 ### Backups, reset and passwords
 

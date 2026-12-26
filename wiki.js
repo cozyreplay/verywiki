@@ -311,4 +311,4 @@ function canWrite(limit) {
 const canPublish = canWrite(limits.publish);
 const canEdit = canWrite(limits.edit);
 
-module.exports = { router, networkGate, accountsOnly, protectAdmin, canPublish, canEdit, isAdmin, mode, keepsVersions };
+module.exports = { router, networkGate, accountsOnly, protectAdmin, canPublish, canEdit, isAdmin, isLocal, canManage, mode, keepsVersions };

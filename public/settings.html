@@ -64,6 +64,7 @@
   <script src="/settings.js"></script>
   <script src="/dialog.js"></script>
   <script src="/account.js"></script>
+  <script src="/update.js"></script>
 </head>
 <body>
 
@@ -184,6 +185,19 @@
       </form>
     </section>
 
+    <section class="panel" id="updatePanel" aria-labelledby="updateHeading" hidden>
+      <h2 id="updateHeading">Updates</h2>
+      <p class="hint" id="updateStatus" role="status">New versions come from VeryWiki’s releases on GitHub.</p>
+      <div class="setting">
+        <label for="autoUpdateCheck"><span class="field-label">Check for updates automatically</span><span class="hint">Shows a popup when a new version is out. Only on the computer running the server.</span></label>
+        <input type="checkbox" id="autoUpdateCheck">
+      </div>
+      <div class="actions">
+        <button type="button" id="checkUpdate">Check for updates</button>
+        <button type="button" id="exampleUpdate">Show example popup</button>
+      </div>
+    </section>
+
     <section class="panel" id="accountPanel" aria-labelledby="accountHeading" hidden>
       <h2 id="accountHeading">Account</h2>
       <p class="hint" id="accountInfo">Checking your login…</p>
@@ -230,7 +244,7 @@
   </main>
 
   <footer>
-    <p>Powered by VeryWiki 3.5</p>
+    <p>Powered by VeryWiki 3.5.1</p>
     <p data-wiki="contactLine" hidden>Contact us: <a data-wiki="contact"></a></p>
   </footer>
 
@@ -245,6 +259,7 @@
         if (control.type === 'checkbox') control.checked = value;
         else control.value = value;
       }
+      document.getElementById('autoUpdateCheck').checked = VeryWikiSettings.load().autoUpdateCheck;
     }
 
     function report(saved) {
@@ -265,6 +280,39 @@
     document.getElementById('reset').addEventListener('click', () => {
       report(VeryWikiSettings.reset());
       fill();
+    });
+
+    // ---------- Updates ----------
+
+    const updateStatus = document.getElementById('updateStatus');
+    const checkButton = document.getElementById('checkUpdate');
+    document.getElementById('updatePanel').hidden = !VeryWikiSite.canManage;
+
+    document.getElementById('autoUpdateCheck').addEventListener('change', e => {
+      report(VeryWikiSettings.save({ autoUpdateCheck: e.target.checked }));
+    });
+
+    document.getElementById('exampleUpdate').addEventListener('click', VeryWikiUpdate.example);
+
+    checkButton.addEventListener('click', async () => {
+      checkButton.disabled = true;
+      updateStatus.classList.remove('error');
+      updateStatus.textContent = 'Checking…';
+      try {
+        const info = await VeryWikiUpdate.check(true);
+        if (info.restartNeeded) {
+          updateStatus.textContent = `Version ${info.latest} is installed. Restart VeryWiki to finish.`;
+        } else if (info.available) {
+          updateStatus.textContent = `Version ${info.latest} is available. You have ${info.current}.`;
+          VeryWikiUpdate.popup(info);
+        } else {
+          updateStatus.textContent = `VeryWiki ${info.current} is up to date.`;
+        }
+      } catch (err) {
+        updateStatus.classList.add('error');
+        updateStatus.textContent = err.message;
+      }
+      checkButton.disabled = false;
     });
 
     // ---------- Account ----------

@@ -5,6 +5,7 @@ const path = require('path');
 const auth = require('./auth');
 const wiki = require('./wiki');
 const revisions = require('./revisions');
+const updater = require('./updater');
 const { writeFile } = require('./storage');
 
 const app = express();
@@ -43,6 +44,9 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // Setup, wiki settings and reset
 app.use(wiki.router);
+
+// Checking GitHub for a newer version, and installing it
+app.use(updater.router);
 
 // Signup, login and account changes
 app.use(['/api/signup', '/api/login', '/api/logout', '/api/change-password', '/api/delete-account'], wiki.accountsOnly);

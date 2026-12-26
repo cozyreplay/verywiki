@@ -13,6 +13,7 @@ const VeryWikiSettings = (() => {
     hideGuide: false,
     displayNames: true,
     hideToc: false,
+    autoUpdateCheck: true,
     tocClosed: false // set by the button on article pages
   });
   const TEXT_SCALES = { small: 0.875, default: 1, large: 1.15, xlarge: 1.3 };
@@ -86,6 +87,14 @@ const VeryWikiSettings = (() => {
     document.head.append(style, script);
   }
 
+  // Only whoever manages the wiki, on its own computer, is told about updates
+  function loadUpdater() {
+    if (window.VeryWikiUpdate || !site?.setupDone || !site.canManage || !site.isLocal) return;
+    const script = document.createElement('script');
+    script.src = '/update.js';
+    document.head.appendChild(script);
+  }
+
   // Used when storage is blocked, so changes still apply to the open page
   let fallback = {};
 
@@ -156,7 +165,10 @@ const VeryWikiSettings = (() => {
     applyIdentity();
     applyLogo();
     // The image viewer has no popup styles, and is not a place to start from
-    if (!document.getElementById('viewerImg')) loadSetup();
+    if (!document.getElementById('viewerImg')) {
+      loadSetup();
+      loadUpdater();
+    }
   });
   return { load, save, reset };
 })();
